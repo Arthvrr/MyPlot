@@ -405,6 +405,47 @@
             flex-shrink: 0;
         }
 
+        /* Couleurs conditionnelles (positif / négatif) */
+        .cond-color-panel {
+            display: none;
+            margin-top: 0.45rem;
+            margin-bottom: 0.35rem;
+            padding: 10px 12px;
+            border-radius: var(--radius-md);
+            border: 1px solid var(--border);
+            background: var(--card-subtle);
+            flex-direction: column;
+            gap: 9px;
+        }
+        .cond-color-panel.open { display: flex; }
+        .cond-color-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr auto;
+            gap: 7px;
+            align-items: center;
+        }
+        .cond-color-field {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            font-size: 0.78rem;
+            font-weight: 600;
+            color: var(--text-main);
+            margin: 0;
+            cursor: pointer;
+        }
+        .cond-color-field input[type="color"] { width: 30px; height: 30px; }
+        .cond-color-preview {
+            height: 8px;
+            border-radius: 99px;
+            border: 1px solid var(--border);
+        }
+        .cond-color-hint {
+            font-size: 0.72rem;
+            color: var(--text-muted);
+            line-height: 1.35;
+        }
+
         /* Configuration Axes Y (Titres, Unités, Bornes & Log) */
         .axis-config-wrapper {
             margin-top: 0.65rem;
@@ -1730,6 +1771,20 @@
             <label class="toggle-container"><input type="checkbox" id="transparentBg" onchange="onToggleChange()"> <span>Fond transparent</span></label>
             <label class="toggle-container"><input type="checkbox" id="stackedMode" onchange="onToggleChange('stacked')"> <span>Empilé</span></label>
             <label class="toggle-container"><input type="checkbox" id="dualYAxis" onchange="onToggleChange('dualYAxis')"> <span>Double axe Y</span></label>
+            <label class="toggle-container" title="Colorer les valeurs positives et négatives avec un dégradé selon leur intensité"><input type="checkbox" id="conditionalColors" onchange="onToggleChange('conditional')"> <span>Couleurs +/−</span></label>
+        </div>
+
+        <div class="cond-color-panel" id="condColorPanel">
+            <div class="dual-axis-label">Couleurs conditionnelles</div>
+            <div class="cond-color-row">
+                <label class="cond-color-field" title="Couleur des valeurs positives"><input type="color" id="condPosColor" oninput="onCondColorInput()"> Positif</label>
+                <label class="cond-color-field" title="Couleur des valeurs négatives"><input type="color" id="condNegColor" oninput="onCondColorInput()"> Négatif</label>
+                <label class="log-pill-toggle" title="Intensité de la couleur proportionnelle à la valeur (ex : -5 plus clair que -100)">
+                    <input type="checkbox" id="condGradient" onchange="onCondColorInput()"> Fondu
+                </label>
+            </div>
+            <div class="cond-color-preview" id="condColorPreview"></div>
+            <div class="cond-color-hint" id="condColorHint">S’applique aux barres, colonnes du combiné et aux points des courbes, zones et nuages.</div>
         </div>
 
         <div class="axis-config-wrapper" id="axisConfigWrapper">
@@ -2025,6 +2080,11 @@
 
         const CIRCULAR_TYPES = ['donut', 'pie', 'polarArea', 'radialBar'];
         const TRENDLINE_TYPES = ['bar', 'combo', 'line', 'step', 'area', 'scatter'];
+        const CONDITIONAL_COLOR_TYPES = ['bar', 'bar-horizontal', 'combo', 'line', 'step', 'area', 'scatter'];
+        const COND_COLOR_DEFAULTS = {
+            light: { pos: '#16a34a', neg: '#dc2626' },
+            dark: { pos: '#22c55e', neg: '#ef4444' }
+        };
         const DUAL_AXIS_TYPES = ['bar', 'combo', 'line', 'step', 'area', 'scatter'];
         const VALID_COMBO_SERIES_TYPES = ['column', 'line', 'area'];
 
@@ -2220,6 +2280,86 @@
             return `rgba(59, 130, 246, ${alpha})`;
         }
 
+        /* --- Couleurs conditionnelles (positif / négatif avec fondu) --- */
+        function isHexColor(c) {
+            return typeof c === 'string' && /^#[0-9a-f]{6}$/i.test(c);
+        }
+
+        function mixHexColors(fromHex, toHex, t) {
+            const parse = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
+            const a = parse(isHexColor(fromHex) ? fromHex : '#ffffff');
+            const b = parse(isHexColor(toHex) ? toHex : '#000000');
+            const k = Math.max(0, Math.min(1, t));
+            return '#' + a.map((v, i) => Math.round(v + (b[i] - v) * k).toString(16).padStart(2, '0')).join('');
+        }
+
+        function getCondBaseColors(dark = isDarkMode) {
+            const d = dark ? COND_COLOR_DEFAULTS.dark : COND_COLOR_DEFAULTS.light;
+            return {
+                pos: isHexColor(state && state.condPosColor) ? state.condPosColor : d.pos,
+                neg: isHexColor(state && state.condNegColor) ? state.condNegColor : d.neg
+            };
+        }
+
+        function isConditionalColorActive(type = state.chartType) {
+            return Boolean(state.conditionalColors) && CONDITIONAL_COLOR_TYPES.includes(type);
+        }
+
+        // Renvoie une fonction valeur -> couleur. L'intensité dépend de |valeur| / max(|valeurs| du même signe).
+        function makeConditionalColorScale(values, dark = isDarkMode) {
+            const base = getCondBaseColors(dark);
+            const tint = dark ? '#121216' : '#ffffff';
+            const nums = values.map(Number).filter(Number.isFinite);
+            const posMax = Math.max(0, ...nums.filter(v => v > 0));
+            const negMax = Math.max(0, ...nums.filter(v => v < 0).map(v => -v));
+            const useGradient = state.condGradient !== false;
+            const MIN_STRENGTH = dark ? 0.35 : 0.25;
+            return (raw) => {
+                const v = Number(raw) || 0;
+                const isNeg = v < 0;
+                const col = isNeg ? base.neg : base.pos;
+                if (!useGradient) return col;
+                const max = isNeg ? negMax : posMax;
+                const ratio = max > 0 ? Math.abs(v) / max : 0;
+                return mixHexColors(tint, col, MIN_STRENGTH + (1 - MIN_STRENGTH) * ratio);
+            };
+        }
+
+        function updateCondColorPanel() {
+            const panel = document.getElementById('condColorPanel');
+            if (!panel) return;
+            panel.classList.toggle('open', Boolean(state.conditionalColors));
+            const base = getCondBaseColors();
+            document.getElementById('condPosColor').value = base.pos;
+            document.getElementById('condNegColor').value = base.neg;
+            document.getElementById('condGradient').checked = state.condGradient !== false;
+            const tint = isDarkMode ? '#121216' : '#ffffff';
+            const preview = document.getElementById('condColorPreview');
+            if (preview) {
+                preview.style.background = state.condGradient !== false
+                    ? `linear-gradient(90deg, ${base.neg} 0%, ${mixHexColors(tint, base.neg, 0.25)} 49%, ${mixHexColors(tint, base.pos, 0.25)} 51%, ${base.pos} 100%)`
+                    : `linear-gradient(90deg, ${base.neg} 0%, ${base.neg} 50%, ${base.pos} 50%, ${base.pos} 100%)`;
+            }
+            const hint = document.getElementById('condColorHint');
+            if (hint) {
+                hint.textContent = CONDITIONAL_COLOR_TYPES.includes(state.chartType)
+                    ? 'S’applique aux barres, colonnes du combiné et aux points des courbes, zones et nuages.'
+                    : 'Non disponible pour ce type de graphique (barres, combiné, courbe, escalier, zone ou nuage).';
+            }
+        }
+
+        function onCondColorInput() {
+            const dflt = isDarkMode ? COND_COLOR_DEFAULTS.dark : COND_COLOR_DEFAULTS.light;
+            const pos = document.getElementById('condPosColor').value;
+            const neg = document.getElementById('condNegColor').value;
+            // Couleur par défaut = suit le thème clair/sombre automatiquement
+            state.condPosColor = pos.toLowerCase() === dflt.pos ? '' : pos;
+            state.condNegColor = neg.toLowerCase() === dflt.neg ? '' : neg;
+            state.condGradient = document.getElementById('condGradient').checked;
+            updateCondColorPanel();
+            updateUI(true);
+        }
+
         function createDefaultState(dark = false) {
             const cols = getPaletteColors('nordic', dark);
             return {
@@ -2248,6 +2388,10 @@
                 rightAxisMin: '',
                 rightAxisMax: '',
                 rightAxisLog: false,
+                conditionalColors: false,
+                condPosColor: '',
+                condNegColor: '',
+                condGradient: true,
                 activePalette: 'nordic',
                 series: [
                     { name: 'Valeur', color: cols[0], type: 'column', yAxis: 0 }
@@ -2305,6 +2449,10 @@
                 rmin: st.rightAxisMin !== '' && st.rightAxisMin !== undefined ? String(st.rightAxisMin) : '',
                 rmax: st.rightAxisMax !== '' && st.rightAxisMax !== undefined ? String(st.rightAxisMax) : '',
                 rlog: st.rightAxisLog ? 1 : 0,
+                cc: st.conditionalColors ? 1 : 0,
+                ccp: st.condPosColor || '',
+                ccn: st.condNegColor || '',
+                ccg: st.condGradient === false ? 0 : 1,
                 p: st.activePalette || '',
                 s: st.series.map((s, idx) => [
                     s.name,
@@ -2369,6 +2517,10 @@
                     rightAxisMin: data.rmin !== undefined ? String(data.rmin) : '',
                     rightAxisMax: data.rmax !== undefined ? String(data.rmax) : '',
                     rightAxisLog: Boolean(data.rlog),
+                    conditionalColors: Boolean(data.cc),
+                    condPosColor: isHexColor(data.ccp) ? data.ccp : '',
+                    condNegColor: isHexColor(data.ccn) ? data.ccn : '',
+                    condGradient: data.ccg === undefined ? true : Boolean(data.ccg),
                     activePalette: data.p || '',
                     series: data.s.map((item, idx) => ({
                         name: String(item[0] || 'Série'),
@@ -2439,6 +2591,10 @@
             state.rightAxisMin = state.rightAxisMin !== undefined && state.rightAxisMin !== null ? String(state.rightAxisMin) : '';
             state.rightAxisMax = state.rightAxisMax !== undefined && state.rightAxisMax !== null ? String(state.rightAxisMax) : '';
             state.rightAxisLog = Boolean(state.rightAxisLog);
+            state.conditionalColors = Boolean(state.conditionalColors);
+            state.condPosColor = isHexColor(state.condPosColor) ? state.condPosColor : '';
+            state.condNegColor = isHexColor(state.condNegColor) ? state.condNegColor : '';
+            state.condGradient = state.condGradient !== false;
 
             state.series.forEach((s, idx) => {
                 if (!VALID_COMBO_SERIES_TYPES.includes(s.type)) {
@@ -2562,6 +2718,7 @@
                 renderDataList();
             }
 
+            if (typeof updateCondColorPanel === 'function' && state) updateCondColorPanel();
             lucide.createIcons();
             if (shouldUpdateChart && chart) updateUI(true);
         }
@@ -2622,6 +2779,8 @@
             document.getElementById('transparentBg').checked = state.transparentBg;
             document.getElementById('stackedMode').checked = state.stacked;
             document.getElementById('dualYAxis').checked = state.dualYAxis;
+            document.getElementById('conditionalColors').checked = Boolean(state.conditionalColors);
+            updateCondColorPanel();
             document.getElementById('leftAxisTitle').value = state.leftAxisTitle || '';
             document.getElementById('leftAxisUnit').value = state.leftAxisUnit || '';
             document.getElementById('leftAxisMin').value = state.leftAxisMin || '';
@@ -2708,6 +2867,14 @@
             state.transparentBg = document.getElementById('transparentBg').checked;
             state.stacked = document.getElementById('stackedMode').checked;
             state.dualYAxis = document.getElementById('dualYAxis').checked;
+            state.conditionalColors = document.getElementById('conditionalColors').checked;
+
+            if (source === 'conditional') {
+                updateCondColorPanel();
+                if (state.conditionalColors && !CONDITIONAL_COLOR_TYPES.includes(state.chartType)) {
+                    showToast('Couleurs +/− disponibles sur Barres, Combiné, Courbe, Escalier, Zone et Nuage');
+                }
+            }
 
             if (source === 'dualYAxis' && state.dualYAxis) {
                 if (!supportsDualAxis(state.chartType)) {
@@ -2751,7 +2918,7 @@
                 renderAnnotationsList();
             }
 
-            const needsRecreate = (source === 'trendline' || source === 'stacked' || source === 'average' || source === 'dualYAxis');
+            const needsRecreate = (source === 'trendline' || source === 'stacked' || source === 'average' || source === 'dualYAxis' || source === 'conditional');
             updateUI(needsRecreate);
         }
 
@@ -2777,6 +2944,7 @@
             }
 
             updateDualAxisPanelVisibility();
+            updateCondColorPanel();
             renderSeriesList();
             renderDataList();
             renderAnnotationsList();
@@ -3182,6 +3350,7 @@
             }
 
             updateDualAxisPanelVisibility();
+            updateCondColorPanel();
             renderSeriesList();
             renderDataList();
             renderAnnotationsList();
@@ -4296,11 +4465,53 @@
         }
 
         /* --- Helpers Post-Rendu : Légende 1 ligne + Style Estimations --- */
-        function fitLegendSingleLine(rootEl) {
+        // ApexCharts regroupe la légende par axe Y (groupes verticaux) en double axe :
+        // on aplatit les groupes pour garder une seule ligne, dans l'ordre des séries,
+        // puis on ajoute l'entrée « Moyenne » si elle est affichée.
+        // (Fonction autonome : réutilisée telle quelle dans l'export HTML interactif.)
+        function normalizeLegendItems(host, avgLegend) {
+            const legend = host && host.querySelector('.apexcharts-legend');
+            if (!legend) return;
+            legend.querySelectorAll('.apexcharts-legend-group').forEach(function (g) {
+                g.style.display = 'contents';
+            });
+            legend.querySelectorAll('.apexcharts-legend-series').forEach(function (item) {
+                const rel = Number(item.getAttribute('rel'));
+                if (Number.isFinite(rel)) item.style.order = String(rel);
+            });
+            legend.querySelectorAll('.myplot-avg-legend').forEach(function (el) { el.remove(); });
+            if (!avgLegend) return;
+            const items = legend.querySelectorAll('.apexcharts-legend-series');
+            if (!items.length) return;
+            const tpl = items[items.length - 1];
+            const clone = tpl.cloneNode(true);
+            ['role', 'tabindex', 'aria-label', 'aria-pressed', 'rel', 'seriesname', 'data:collapsed'].forEach(function (a) { clone.removeAttribute(a); });
+            clone.classList.add('myplot-avg-legend');
+            clone.classList.remove('apexcharts-inactive-legend');
+            clone.style.order = '9999';
+            clone.style.pointerEvents = 'none';
+            clone.style.opacity = '1';
+            const marker = clone.querySelector('.apexcharts-legend-marker');
+            if (marker) {
+                ['rel', 'data:collapsed'].forEach(function (a) { marker.removeAttribute(a); });
+                marker.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" width="100%" height="100%" viewBox="0 0 16 16"><circle cx="8" cy="8" r="7" fill="' + avgLegend.color + '"></circle></svg>';
+            }
+            const text = clone.querySelector('.apexcharts-legend-text');
+            if (text) {
+                ['rel', 'i', 'data:default-text', 'data:collapsed'].forEach(function (a) { text.removeAttribute(a); });
+                text.textContent = avgLegend.label;
+            }
+            // Insérée dans le parent direct des entrées (le groupe aplati ou la légende)
+            tpl.parentNode.appendChild(clone);
+        }
+
+        function fitLegendSingleLine(rootEl, estMeta) {
             const host = rootEl || document.querySelector('#mainChart');
             if (!host) return;
             const legend = host.querySelector('.apexcharts-legend');
             if (!legend) return;
+
+            normalizeLegendItems(host, estMeta && estMeta.avgLegend);
 
             legend.style.flexWrap = 'nowrap';
             legend.style.justifyContent = 'center';
@@ -4375,7 +4586,7 @@
         }
 
         function applyPostRenderPolish(rootEl, estMeta) {
-            fitLegendSingleLine(rootEl);
+            fitLegendSingleLine(rootEl, estMeta);
             applyEstimatedStyling(rootEl, estMeta);
         }
 
@@ -4448,6 +4659,16 @@
                 return 'line';
             };
 
+            // Couleurs conditionnelles : positif / négatif, intensité selon la valeur
+            const condActive = isConditionalColorActive(type);
+            const isColumnLikeSeries = (sIdx) => isBar || getSeriesVisualType(sIdx) === 'column';
+            // Une échelle par série : l'intensité est relative aux valeurs de la série (axes/unités différents)
+            const condScales = condActive
+                ? state.series.map((_, sIdx) => makeConditionalColorScale(visibleRows.map(r => r.values[sIdx])))
+                : [];
+            const condColorOf = (val, sIdx = 0) => (condScales[sIdx] ? condScales[sIdx](val) : null);
+            const useObjectData = isSingleSeriesBar || (condActive && (isBar || isCombo));
+
             let apexSeries;
             if (isRadialBar) {
                 apexSeries = rawRadialValues.map(v => Number(((v / radialScaleMax) * 100).toFixed(1)));
@@ -4460,7 +4681,7 @@
                     data: visibleRows.map(r => ({
                         x: r.label,
                         y: Number(r.values[0]) || 0,
-                        fillColor: r.color
+                        fillColor: condActive ? condColorOf(r.values[0], 0) : r.color
                     }))
                 }];
             } else {
@@ -4468,7 +4689,14 @@
                 apexSeries = state.series.map((s, sIdx) => ({
                     name: resolvedSeriesNames[sIdx],
                     ...(useMixed ? { type: getSeriesVisualType(sIdx) } : {}),
-                    data: visibleRows.map(r => Number(r.values[sIdx]) || 0)
+                    data: useObjectData
+                        ? visibleRows.map(r => {
+                            const y = Number(r.values[sIdx]) || 0;
+                            return isColumnLikeSeries(sIdx)
+                                ? { x: r.label, y, fillColor: condColorOf(y, sIdx) }
+                                : { x: r.label, y };
+                        })
+                        : visibleRows.map(r => Number(r.values[sIdx]) || 0)
                 }));
             }
 
@@ -4486,7 +4714,7 @@
                 apexSeries.push({
                     name: 'Tendance',
                     type: 'line',
-                    data: isSingleSeriesBar
+                    data: useObjectData
                         ? visibleRows.map((r, idx) => ({ x: r.label, y: trendYs[idx] }))
                         : trendYs
                 });
@@ -4503,9 +4731,15 @@
                 : state.series.map((_, sIdx) => visibleRows.map(r => Boolean(r.estimated && r.estimated[sIdx])));
             const estimatedColors = isCirc
                 ? [visibleRows.map(r => r.color)]
-                : state.series.map((s, sIdx) => visibleRows.map(r => (isSingleSeriesBar ? r.color : s.color)));
+                : state.series.map((s, sIdx) => visibleRows.map(r => {
+                    if (condActive && isColumnLikeSeries(sIdx)) return condColorOf(r.values[sIdx], sIdx);
+                    return isSingleSeriesBar ? r.color : s.color;
+                }));
             const hasAnyEstimated = estimatedMatrix.some(arr => arr.some(Boolean));
-            const estimatedMeta = { isCirc, estimatedMatrix, estimatedColors, hasAnyEstimated };
+            const avgLegend = (avgValue !== null && !isCirc && !isRadar && state.showLegend)
+                ? { color: avgColor, label: 'Moyenne' }
+                : null;
+            const estimatedMeta = { isCirc, estimatedMatrix, estimatedColors, hasAnyEstimated, avgLegend };
 
             // Unités par série (valable en axe unique comme en double axe Y)
             const leftUnit = (!isCirc && !isRadar) ? (state.leftAxisUnit || '').trim() : '';
@@ -4627,21 +4861,32 @@
                 markersOptions = { size: 0 };
             }
 
-            // Marqueurs discrets (creux/translucides) pour les points estimés sur lignes / zones / nuages
-            if (!isCirc && hasAnyEstimated) {
+            // Marqueurs discrets : points estimés (creux/translucides) et couleurs conditionnelles (+/−)
+            if (!isCirc && (hasAnyEstimated || condActive)) {
                 const discreteMarkers = [];
                 for (let sIdx = 0; sIdx < dataSeriesCount; sIdx++) {
                     const vType = getSeriesVisualType(sIdx);
                     if (vType === 'column' || isBar) continue;
-                    const sCol = state.series[sIdx].color;
+                    const normalSize = vType === 'scatter' ? 7 : 5;
                     visibleRows.forEach((r, rIdx) => {
-                        if (r.estimated && r.estimated[sIdx]) {
+                        const isEst = Boolean(r.estimated && r.estimated[sIdx]);
+                        const sCol = condActive ? condColorOf(r.values[sIdx], sIdx) : state.series[sIdx].color;
+                        if (isEst) {
                             discreteMarkers.push({
                                 seriesIndex: sIdx,
                                 dataPointIndex: rIdx,
                                 fillColor: hexToRgba(sCol, 0.25),
                                 strokeColor: sCol,
                                 size: isScatter ? 8 : 6,
+                                shape: 'circle'
+                            });
+                        } else if (condActive) {
+                            discreteMarkers.push({
+                                seriesIndex: sIdx,
+                                dataPointIndex: rIdx,
+                                fillColor: sCol,
+                                strokeColor: cardBg,
+                                size: normalSize,
                                 shape: 'circle'
                             });
                         }
@@ -4668,7 +4913,8 @@
                             fontFamily: fontCss,
                             padding: { left: 8, right: 8, top: 3, bottom: 3 }
                         },
-                        text: `Moyenne : ${formatWithUnit(avgValue, leftUnit)}`
+                        // Valeur de la moyenne affichée uniquement si « Valeurs » est cochée
+                        text: state.showLabels ? `Moyenne : ${formatWithUnit(avgValue, leftUnit)}` : undefined
                     }
                 };
                 if (isHorizontalBar) {
@@ -5194,6 +5440,7 @@
                 state.rightAxisMin,
                 state.rightAxisMax,
                 state.rightAxisLog,
+                state.conditionalColors ? `cc:${state.condPosColor}:${state.condNegColor}:${state.condGradient !== false}` : 'cc0',
                 state.series.length,
                 seriesSig,
                 annSig,
@@ -5624,9 +5871,11 @@
                 "        const u = String(unit || '').trim();",
                 "        return u ? s + ' ' + u : s;",
                 '    }',
+                '    ' + normalizeLegendItems.toString(),
                 '    function polishChart(el) {',
                 "        const host = el || document.querySelector('#mainChart');",
                 '        if (!host) return;',
+                '        normalizeLegendItems(host, meta.estimatedMeta && meta.estimatedMeta.avgLegend);',
                 "        const legend = host.querySelector('.apexcharts-legend');",
                 '        if (legend && host.clientWidth > 0 && legend.scrollWidth > host.clientWidth - 16) {',
                 "            legend.style.gap = '0 8px';",
