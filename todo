@@ -1,2 +1,25 @@
 - AI BYOK avec graphe généré automatiquement 
 - langue en/fr
+
+Rapide à faire, gros effet
+
+Annuler / rétablir (Ctrl+Z / Ctrl+Y) : aujourd'hui une fausse manip sur les données ne se rattrape pas. Un historique des états suffit, vu que tout est déjà dans state.
+Coller depuis Excel / Google Sheets : un Ctrl+V d'un tableau directement dans l'éditeur, sans passer par un fichier. C'est le geste le plus naturel pour tes utilisateurs.
+Mettre une barre en avant : une option « surligner » par donnée, qui grise toutes les autres. C'est très utilisé dans les graphiques éditoriaux (« notre pays vs les autres »).
+Écart en % dans les infobulles : afficher la variation par rapport à la valeur précédente (+12 %, −3 %).
+
+Nouveaux types de graphiques
+5. Waterfall (cascade) : il va très bien avec tes couleurs +/− (ponts de résultats, évolution d'un budget).
+6. Barres divergentes / lollipop : plus légères que les barres, très tendance en data journalism.
+7. Treemap et heatmap : ApexCharts les gère déjà nativement.
+
+Analyse
+8. Moyenne mobile (3, 6 ou 12 périodes) en plus de la tendance linéaire.
+9. Bandes de zones sur l'axe X (ex. « Covid 2020-2021 »), en plus des repères ponctuels.
+10. Étiquette directe en bout de courbe à la place de la légende (le nom de la série au bout de sa ligne), comme dans le style FT / The Economist.
+
+Confort et partage
+11. Modèles de départ : quelques graphiques d'exemple prêts à modifier dans la bibliothèque.
+12. Thème de marque : enregistrer ses couleurs, sa police et son logo en badge, puis les réappliquer en un clic.
+13. Export / import de la bibliothèque en JSON : aujourd'hui elle ne vit que dans le navigateur, donc vider le cache efface tout.
+14. Raccourcis clavier et accessibilité : contraste vérifié des palettes, description alternative auto pour les exports.
