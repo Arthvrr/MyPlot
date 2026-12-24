@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://arthvrr.github.io/MyPlot/sitemap.xml

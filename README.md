@@ -45,6 +45,23 @@ MyPlot allie la rapidité d'un éditeur sans code à une typographie et une mise
 - Éditeur interactif : ajout, masquage, glisser-déposer, tri croissant ou décroissant réversible.
 - Import **CSV, TSV et Excel** par sélection ou glisser-déposer, avec détection automatique des séparateurs et des en-têtes.
 
+### Prise en main
+- **Galerie d'exemples** : 8 graphiques prêts à modifier (bouton « Exemples » ou touche `G`).
+- **Version mobile** avec onglets Réglages / Aperçu.
+- **Interface en français et en anglais** (bouton FR / EN, ou `?lang=en` dans l'URL).
+- **Installable comme une application** (PWA) et utilisable hors ligne.
+
+### Raccourcis clavier
+
+| Raccourci | Action |
+| --- | --- |
+| `Ctrl/⌘ + S` | Enregistrer dans la bibliothèque |
+| `Ctrl/⌘ + E` | Ouvrir le menu Exporter |
+| `Ctrl/⌘ + ⇧ + C` | Copier l'image HD |
+| `Ctrl/⌘ + ⇧ + L` | Copier le lien éditable |
+| `F` / `G` / `D` | Plein écran / Galerie / Mode clair-sombre |
+| `?` | Afficher les raccourcis |
+
 ### Sauvegarde, partage et export
 - Bibliothèque locale (stockage du navigateur) : enregistrer, mettre à jour, dupliquer, recharger.
 - Mode plein écran pour les présentations.
@@ -123,6 +140,8 @@ Une connexion internet est nécessaire pour charger les bibliothèques depuis le
 ## Confidentialité
 
 Aucune donnée ne quitte votre navigateur. Les graphiques sont enregistrés dans le stockage local, et les liens de partage contiennent les données elles-mêmes, sans serveur intermédiaire.
+
+Des statistiques de visite anonymes et sans cookies peuvent être activées avec [GoatCounter](https://www.goatcounter.com/) (constante `ANALYTICS_GOATCOUNTER_CODE` dans `index.html`). Elles ne comptent que les pages vues et les actions (type de graphique, format d'export) : jamais le contenu des graphiques.
 
 ---
 

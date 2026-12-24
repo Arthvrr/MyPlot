@@ -4,11 +4,47 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>MyPlot — Graphiques Modernes</title>
+    <meta name="description" content="MyPlot est un outil gratuit pour créer des graphiques en ligne : barres, courbes, camemberts, double axe, import Excel et CSV, export PNG, SVG, PDF. Sans compte, sans serveur, vos données restent dans votre navigateur.">
+    <meta name="keywords" content="créer graphique en ligne, graphique gratuit, générateur de graphiques, diagramme en barres, camembert, courbe, data visualisation, chart maker, Excel, CSV">
+    <meta name="author" content="Arthvrr">
+    <meta name="robots" content="index, follow">
+    <link rel="canonical" href="https://arthvrr.github.io/MyPlot/">
+    <link rel="alternate" hreflang="fr" href="https://arthvrr.github.io/MyPlot/?lang=fr">
+    <link rel="alternate" hreflang="en" href="https://arthvrr.github.io/MyPlot/?lang=en">
+    <link rel="alternate" hreflang="x-default" href="https://arthvrr.github.io/MyPlot/">
     <link rel="icon" type="image/png" href="logo.png">
-    <link rel="apple-touch-icon" href="logo.png">
+    <link rel="apple-touch-icon" href="icon-192.png">
+    <link rel="manifest" href="manifest.webmanifest">
+    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#121216" media="(prefers-color-scheme: dark)">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="MyPlot">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://arthvrr.github.io/MyPlot/">
+    <meta property="og:site_name" content="MyPlot">
+    <meta property="og:locale" content="fr_FR">
+    <meta property="og:locale:alternate" content="en_US">
     <meta property="og:title" content="MyPlot — Graphiques Modernes">
     <meta property="og:description" content="Studio en ligne pour créer des graphiques épurés, prêts à publier. Sans compte, sans serveur.">
-    <meta property="og:image" content="https://arthvrr.github.io/MyPlot/logo.png">
+    <meta property="og:image" content="https://arthvrr.github.io/MyPlot/icon-512.png">
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:title" content="MyPlot — Graphiques Modernes">
+    <meta name="twitter:description" content="Créez des graphiques épurés, prêts à publier. Gratuit, sans compte.">
+    <meta name="twitter:image" content="https://arthvrr.github.io/MyPlot/icon-512.png">
+    <script type="application/ld+json">
+    {
+        "@context": "https://schema.org",
+        "@type": "WebApplication",
+        "name": "MyPlot",
+        "url": "https://arthvrr.github.io/MyPlot/",
+        "applicationCategory": "DesignApplication",
+        "operatingSystem": "Tous (navigateur web)",
+        "inLanguage": ["fr", "en"],
+        "description": "Studio en ligne gratuit pour créer des graphiques modernes et épurés : 12 types de graphiques, import Excel et CSV, double axe, exports PNG, SVG, PDF et HTML interactif.",
+        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "EUR" },
+        "author": { "@type": "Person", "name": "Arthvrr", "url": "https://github.com/Arthvrr" }
+    }
+    </script>
     <script src="https://unpkg.com/lucide@latest"></script>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&family=Lora:wght@500;600;700&family=Playfair+Display:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
     <script src="https://cdn.jsdelivr.net/npm/apexcharts"></script>
@@ -1677,9 +1713,204 @@
 
         .spin { animation: spin 1s linear infinite; }
         @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+
+        /* --- Accessibilité / SEO --- */
+        .sr-only {
+            position: absolute !important;
+            width: 1px; height: 1px;
+            padding: 0; margin: -1px;
+            overflow: hidden; clip: rect(0, 0, 0, 0);
+            white-space: nowrap; border: 0;
+        }
+        .top-bar-right {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .btn-lang-toggle {
+            font-size: 0.74rem;
+            font-weight: 800;
+            letter-spacing: 0.02em;
+        }
+
+        /* --- Galerie d'exemples --- */
+        .gallery-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+            gap: 10px;
+            max-height: min(62vh, 560px);
+            overflow-y: auto;
+            padding: 2px;
+        }
+        .gallery-card {
+            text-align: left;
+            border: 1px solid var(--border);
+            background: var(--card-subtle);
+            border-radius: 14px;
+            padding: 12px;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            color: var(--text-main);
+            font-family: inherit;
+            transition: border-color 0.15s ease, transform 0.15s ease, background 0.15s ease;
+        }
+        .gallery-card:hover {
+            border-color: var(--border-strong);
+            background: var(--card-hover);
+            transform: translateY(-1px);
+        }
+        .gallery-thumb {
+            width: 100%;
+            height: 64px;
+            display: block;
+        }
+        .gallery-card-title {
+            font-size: 0.84rem;
+            font-weight: 700;
+            line-height: 1.25;
+        }
+        .gallery-card-meta {
+            font-size: 0.72rem;
+            color: var(--text-muted);
+        }
+
+        /* --- À propos & raccourcis --- */
+        .about-body {
+            font-size: 0.85rem;
+            line-height: 1.55;
+            color: var(--text-main);
+            max-height: min(62vh, 560px);
+            overflow-y: auto;
+        }
+        .about-body h4 {
+            font-size: 0.72rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--text-muted);
+            margin: 1rem 0 0.4rem;
+        }
+        .about-body ul { margin: 0; padding-left: 1.1rem; }
+        .about-body li { margin: 0.15rem 0; }
+        .about-body a { color: var(--primary); }
+        .shortcut-list {
+            display: grid;
+            grid-template-columns: auto 1fr;
+            gap: 8px 14px;
+            align-items: center;
+            font-size: 0.85rem;
+        }
+        .kbd {
+            display: inline-flex;
+            gap: 4px;
+            white-space: nowrap;
+        }
+        .kbd kbd {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.72rem;
+            font-weight: 600;
+            border: 1px solid var(--border-strong);
+            border-bottom-width: 2px;
+            border-radius: 6px;
+            padding: 2px 6px;
+            background: var(--input-bg);
+            color: var(--text-main);
+        }
+
+        /* --- Version mobile : onglets Réglages / Aperçu --- */
+        .mobile-tabs { display: none; }
+        @media (max-width: 860px) {
+            body { height: 100dvh; }
+            .top-bar {
+                position: fixed;
+                width: 100%;
+                padding: 0.7rem 1rem;
+                background: var(--card);
+                border-bottom: 1px solid var(--border);
+                box-sizing: border-box;
+            }
+            body.sidebar-collapsed .top-bar { width: 100%; background: var(--card); }
+            .btn-toggle-sidebar { display: none; }
+            .sidebar {
+                position: fixed;
+                top: 62px;
+                bottom: calc(62px + env(safe-area-inset-bottom));
+                left: 0;
+                right: 0;
+                width: auto;
+                margin-left: 0 !important;
+                padding: 1rem 1rem 2rem;
+                border-right: none;
+                z-index: 40;
+            }
+            .main-content {
+                position: fixed;
+                top: 62px;
+                bottom: calc(62px + env(safe-area-inset-bottom));
+                left: 0;
+                right: 0;
+                padding: 0.9rem 0.75rem 1.5rem;
+                justify-content: flex-start;
+                overflow-y: auto;
+            }
+            .actions {
+                position: static;
+                flex-wrap: wrap;
+                justify-content: center;
+                gap: 6px;
+                margin-bottom: 0.9rem;
+            }
+            .actions .btn-secondary,
+            .actions .btn-download { height: 38px; padding: 0 12px; font-size: 0.82rem; }
+            .actions .btn-icon { width: 38px; height: 38px; }
+            .export-menu { right: 0; left: auto; max-width: calc(100vw - 24px); }
+            .export-stage { max-width: 100%; }
+            body.mobile-view-settings .main-content { display: none; }
+            body.mobile-view-preview .sidebar { display: none; }
+            .mobile-tabs {
+                display: flex;
+                position: fixed;
+                left: 0;
+                right: 0;
+                bottom: 0;
+                height: calc(62px + env(safe-area-inset-bottom));
+                padding-bottom: env(safe-area-inset-bottom);
+                background: var(--card);
+                border-top: 1px solid var(--border);
+                z-index: 70;
+            }
+            .mobile-tab {
+                flex: 1;
+                border: none;
+                background: transparent;
+                color: var(--text-muted);
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                justify-content: center;
+                gap: 3px;
+                font-family: inherit;
+                font-size: 0.72rem;
+                font-weight: 600;
+                cursor: pointer;
+            }
+            .mobile-tab svg { width: 20px; height: 20px; }
+            .mobile-tab.active { color: var(--primary); }
+            .modal-backdrop { padding: 0.75rem; align-items: flex-end; }
+            .modal-card { padding: 1.1rem 1.1rem; border-radius: 18px; max-height: calc(100dvh - 1.5rem); overflow-y: auto; }
+            .toast { bottom: calc(76px + env(safe-area-inset-bottom)) !important; }
+        }
     </style>
 </head>
-<body>
+<body class="mobile-view-preview">
+    <h1 class="sr-only">MyPlot : créer des graphiques en ligne, gratuitement et sans compte</h1>
+    <noscript>
+        <div style="padding: 2rem; font-family: sans-serif; max-width: 640px;">
+            <h2>MyPlot — créer des graphiques en ligne</h2>
+            <p>MyPlot est un studio gratuit pour créer des graphiques modernes (barres, courbes, camemberts, radar…), importer des données Excel ou CSV et les exporter en PNG, SVG, PDF ou HTML. JavaScript doit être activé pour utiliser l'application.</p>
+        </div>
+    </noscript>
 
     <div class="top-bar">
         <div class="top-bar-left">
@@ -1692,9 +1923,15 @@
                 <span>MyPlot</span>
             </div>
         </div>
-        <button class="btn-theme-toggle" id="themeToggleBtn" onclick="toggleTheme()" title="Changer de thème">
-            <i data-lucide="moon"></i>
-        </button>
+        <div class="top-bar-right">
+            <button class="btn-theme-toggle btn-lang-toggle" id="langToggleBtn" onclick="toggleLanguage()" title="Switch to English">EN</button>
+            <button class="btn-theme-toggle" id="aboutBtn" onclick="openAboutModal()" title="À propos de MyPlot">
+                <i data-lucide="info"></i>
+            </button>
+            <button class="btn-theme-toggle" id="themeToggleBtn" onclick="toggleTheme()" title="Changer de thème">
+                <i data-lucide="moon"></i>
+            </button>
+        </div>
     </div>
 
     <aside class="sidebar" id="sidebar">
@@ -1899,6 +2136,9 @@
 
     <main class="main-content" id="mainContent">
         <div class="actions">
+            <button class="btn-secondary" id="galleryBtn" onclick="openGalleryModal()" title="Ouvrir la galerie d'exemples">
+                <i data-lucide="layout-grid"></i> Exemples
+            </button>
             <button class="btn-secondary" id="libraryBtn" onclick="openLibraryModal()" title="Ouvrir la bibliothèque locale de graphiques">
                 <i data-lucide="folder-open"></i> Bibliothèque
                 <span class="library-count-badge" id="libraryCountBadge" style="display:none;">0</span>
@@ -2068,6 +2308,77 @@
             </div>
         </div>
     </div>
+
+    <!-- Galerie d'exemples -->
+    <div class="modal-backdrop" id="galleryModal" onclick="if (event.target === this) closeGalleryModal()">
+        <div class="modal-card" style="max-width: 680px;">
+            <div class="modal-header">
+                <h3 class="modal-title"><i data-lucide="layout-grid"></i> Galerie d'exemples</h3>
+                <button type="button" class="btn-icon" style="width: 34px; height: 34px;" onclick="closeGalleryModal()" title="Fermer">
+                    <i data-lucide="x" style="width: 16px; height: 16px;"></i>
+                </button>
+            </div>
+            <p class="modal-desc">Ouvrez un exemple en un clic, puis remplacez les données par les vôtres. Les chiffres sont fictifs.</p>
+            <div class="gallery-grid" id="galleryGrid"></div>
+        </div>
+    </div>
+
+    <!-- À propos -->
+    <div class="modal-backdrop" id="aboutModal" onclick="if (event.target === this) closeAboutModal()">
+        <div class="modal-card" style="max-width: 560px;">
+            <div class="modal-header">
+                <h3 class="modal-title"><img src="logo.png" alt="" class="app-logo app-logo-light" style="width:26px;height:26px;margin:0"><img src="logo-dark.png" alt="" class="app-logo app-logo-dark" style="width:26px;height:26px;margin:0"> À propos de MyPlot</h3>
+                <button type="button" class="btn-icon" style="width: 34px; height: 34px;" onclick="closeAboutModal()" title="Fermer">
+                    <i data-lucide="x" style="width: 16px; height: 16px;"></i>
+                </button>
+            </div>
+            <div class="about-body">
+                <p>MyPlot est un studio en ligne gratuit pour créer des graphiques épurés, de qualité éditoriale, prêts à publier dans un rapport, une présentation, un article ou sur les réseaux sociaux.</p>
+                <h4>Ce que vous pouvez faire</h4>
+                <ul>
+                    <li>12 types de graphiques : barres, combiné, courbe, zone, nuage, radar, anneau, camembert…</li>
+                    <li>Import CSV, TSV et Excel, ou saisie directe des données.</li>
+                    <li>Double axe Y, tendance, moyenne, estimations, annotations, couleurs positives / négatives.</li>
+                    <li>Export PNG, JPEG, WebP, SVG, PDF, HTML interactif et CSV.</li>
+                    <li>Lien de partage éditable, intégration iframe, création par IA avec le bouton ✨.</li>
+                </ul>
+                <h4>Confidentialité</h4>
+                <p>Aucun compte, aucun serveur : vos données restent dans votre navigateur. Seules des statistiques de visite anonymes, sans cookies, peuvent être mesurées.</p>
+                <h4>Application</h4>
+                <p>MyPlot s'installe comme une application et fonctionne hors ligne une fois chargé.</p>
+                <button type="button" class="btn-download" id="installAppBtn" style="display:none; height: 36px;" onclick="installPwa()">
+                    <i data-lucide="download"></i> Installer l'application
+                </button>
+                <h4>Raccourcis clavier</h4>
+                <p><button type="button" class="btn-secondary" style="height: 34px;" onclick="closeAboutModal(); openShortcutsModal();"><i data-lucide="keyboard"></i> Voir les raccourcis</button></p>
+                <h4>Projet</h4>
+                <p>Créé par <a href="https://github.com/Arthvrr" target="_blank" rel="noopener">Arthvrr</a>. Code source sur <a href="https://github.com/Arthvrr/MyPlot" target="_blank" rel="noopener">GitHub</a>.</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Raccourcis clavier -->
+    <div class="modal-backdrop" id="shortcutsModal" onclick="if (event.target === this) closeShortcutsModal()">
+        <div class="modal-card" style="max-width: 460px;">
+            <div class="modal-header">
+                <h3 class="modal-title"><i data-lucide="keyboard"></i> Raccourcis clavier</h3>
+                <button type="button" class="btn-icon" style="width: 34px; height: 34px;" onclick="closeShortcutsModal()" title="Fermer">
+                    <i data-lucide="x" style="width: 16px; height: 16px;"></i>
+                </button>
+            </div>
+            <div class="shortcut-list" id="shortcutList"></div>
+        </div>
+    </div>
+
+    <!-- Onglets mobile -->
+    <nav class="mobile-tabs" id="mobileTabs" aria-label="Navigation mobile">
+        <button type="button" class="mobile-tab" id="mobileTabSettings" onclick="setMobileView('settings')">
+            <i data-lucide="sliders-horizontal"></i><span>Réglages</span>
+        </button>
+        <button type="button" class="mobile-tab active" id="mobileTabPreview" onclick="setMobileView('preview')">
+            <i data-lucide="bar-chart-3"></i><span>Aperçu</span>
+        </button>
+    </nav>
 
     <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
@@ -2785,6 +3096,40 @@
 
         function getAiPromptText() {
             const baseUrl = window.location.href.split('?')[0].split('#')[0];
+            if (typeof currentLang !== 'undefined' && currentLang === 'en') {
+                return [
+                    'You create charts for MyPlot (' + baseUrl + ').',
+                    'From the data I give you, reply with ONE link of the form:',
+                    baseUrl + '#json=<JSON>',
+                    'where <JSON> is the object below, passed through encodeURIComponent (or at least with spaces as %20 and the "#" of colors as %23).',
+                    '',
+                    'JSON format (only "series" and "labels" are required):',
+                    '{',
+                    '  "title": "Title", "subtitle": "Subtitle", "source": "Source: …",',
+                    '  "type": "bar | bar-horizontal | combo | line | step | area | scatter | radar | donut | pie | polarArea | radialBar",',
+                    '  "labels": ["Q1 2025", "Q2 2025"],',
+                    '  "series": [',
+                    '    { "name": "Sales", "data": [12.5, 14], "type": "column", "axis": "left", "color": "#2563eb", "showValues": true, "estimated": [false, true] },',
+                    '    { "name": "Margin", "data": [8, 9], "type": "line", "axis": "right" }',
+                    '  ],',
+                    '  "axes": { "left": { "title": "Millions $", "unit": "M$", "min": 0, "max": null, "log": false }, "right": { "title": "Margin", "unit": "%" } },',
+                    '  "options": { "values": true, "legend": true, "trend": false, "average": false, "stacked": false, "conditionalColors": false,',
+                    '               "dark": false, "palette": "nordic | ocean | emerald | solar | iris | mono | finance | terracotta | cyber | pastel | sunset | matcha",',
+                    '               "font": "Inter | Plus Jakarta Sans | Playfair Display | Lora | Space Grotesk | JetBrains Mono", "ratio": "auto | 16:9 | 4:3 | 1:1 | 4:5 | 9:16", "decimals": "auto | 0 | 1 | 2" },',
+                    '  "annotations": [ { "axis": "y", "value": 100, "label": "Target", "color": "#f59e0b" } ]',
+                    '}',
+                    '',
+                    'Rules:',
+                    '- Numbers are plain JSON numbers (decimal point, no unit or %). One series per measure, one value per label.',
+                    '- A per-series "type" ("column", "line", "area") only matters in "combo". "axis": "right" turns on the dual Y axis (useful when units differ).',
+                    '- "estimated" marks estimated values (dashed). "conditionalColors" shows positive values in green and negative ones in red.',
+                    '- Pick the most readable chart type, a title that states the takeaway, and give the source if known.',
+                    '- Reply with the link alone, on one line, without shortening it.',
+                    '',
+                    'My data:',
+                    ''
+                ].join('\n');
+            }
             return [
                 'Tu crées des graphiques pour MyPlot (' + baseUrl + ').',
                 'À partir des données que je te donne, réponds avec UN lien de la forme :',
@@ -2820,6 +3165,7 @@
         }
 
         async function copyAiPrompt() {
+            trackEvent('prompt-ia');
             try {
                 await copyTextSafe(getAiPromptText());
                 showToast('Prompt copié : colle-le dans ton IA avec tes données');
@@ -3249,6 +3595,7 @@
 
         function onChartTypeChange() {
             state.chartType = document.getElementById('chartType').value;
+            trackEvent('type-' + state.chartType);
 
             if (state.chartType === 'combo') {
                 if (state.stacked) {
@@ -4991,7 +5338,7 @@
             const radialScaleMax = maxRadialVal > 100 ? maxRadialVal * 1.12 : 100;
 
             // Pour éviter les collisions de `seriesName` en mode Double Axe Y
-            const resolvedSeriesNames = state.series.map((s, idx) => s.name.trim() || `Série ${idx + 1}`);
+            const resolvedSeriesNames = state.series.map((s, idx) => s.name.trim() || t(`Série ${idx + 1}`));
             if (dualYAxisActive) {
                 const seen = new Map();
                 resolvedSeriesNames.forEach((name, idx) => {
@@ -5069,7 +5416,7 @@
                 });
                 const trendYs = computeLinearTrend(baseYs);
                 apexSeries.push({
-                    name: 'Tendance',
+                    name: t('Tendance'),
                     type: 'line',
                     data: useObjectData
                         ? visibleRows.map((r, idx) => ({ x: r.label, y: trendYs[idx] }))
@@ -5098,7 +5445,7 @@
                 }));
             const hasAnyEstimated = estimatedMatrix.some(arr => arr.some(Boolean));
             const avgLegend = (avgValue !== null && !isCirc && !isRadar && state.showLegend)
-                ? { color: avgColor, label: 'Moyenne' }
+                ? { color: avgColor, label: t('Moyenne') }
                 : null;
             const condBase = condActive ? getCondBaseColors() : null;
             const condLegend = (condActive && state.showLegend && condColumnSeries.some(Boolean))
@@ -5281,7 +5628,7 @@
                             padding: { left: 8, right: 8, top: 3, bottom: 3 }
                         },
                         // Valeur de la moyenne affichée uniquement si « Valeurs » est cochée
-                        text: state.showLabels ? `Moyenne : ${formatWithUnit(avgValue, leftUnit)}` : undefined
+                        text: state.showLabels ? t(`Moyenne : ${formatWithUnit(avgValue, leftUnit)}`) : undefined
                     }
                 };
                 if (isHorizontalBar) {
@@ -5616,7 +5963,7 @@
                             const isEst = isCirc
                                 ? Boolean(estimatedMatrix[0] && estimatedMatrix[0][sIdx])
                                 : Boolean(estimatedMatrix[sIdx] && estimatedMatrix[sIdx][dIdx]);
-                            const estSuffix = isEst ? ' (Est.)' : '';
+                            const estSuffix = isEst ? ' ' + t('(Est.)') : '';
                             if (isRadialBar) {
                                 return formatDecimalsValue(rawRadialValues[sIdx] ?? 0) + estSuffix;
                             }
@@ -5807,7 +6154,7 @@
                 const visibleRows = state.rows.filter(r => !r.hidden && r.label.trim() !== '');
                 const avg = computeAverage(visibleRows, false);
                 if (avg !== null) {
-                    avgBadge.textContent = `Moyenne : ${formatNumberValue(avg)}`;
+                    avgBadge.textContent = t(`Moyenne : ${formatNumberValue(avg)}`);
                     avgBadge.style.display = 'inline-flex';
                 } else {
                     avgBadge.style.display = 'none';
@@ -6620,6 +6967,7 @@
 
         async function exportFile(format) {
             closeExportMenu();
+            trackEvent('export-' + format);
 
             const btn = document.getElementById('downloadBtn');
             const originalHTML = btn.innerHTML;
@@ -6687,6 +7035,7 @@
 
         /* --- Lien de partage éditable sans backend --- */
         async function copyShareLink() {
+            trackEvent('lien-partage');
             const btn = document.getElementById('shareBtn');
             const originalHTML = btn.innerHTML;
 
@@ -6711,6 +7060,877 @@
             }
         }
 
+        /* ============================================================
+           Langue : français (source) / anglais
+           Le texte de l'interface est écrit en français ; en anglais, chaque
+           texte affiché est traduit à la volée grâce au dictionnaire ci-dessous.
+           ============================================================ */
+        let currentLang = (() => {
+            try {
+                const urlLang = new URLSearchParams(window.location.search).get('lang');
+                if (urlLang === 'en' || urlLang === 'fr') return urlLang;
+                const saved = localStorage.getItem('myplot-lang');
+                if (saved === 'en' || saved === 'fr') return saved;
+            } catch (e) { /* stockage indisponible */ }
+            return /^fr\b/i.test(navigator.language || 'fr') ? 'fr' : 'en';
+        })();
+
+        const I18N_EN = {
+            "MyPlot : créer des graphiques en ligne, gratuitement et sans compte": "MyPlot: create charts online, free and without an account",
+            "Masquer/Afficher le menu": "Hide/show the menu",
+            "À propos de MyPlot": "About MyPlot",
+            "Passer en mode sombre": "Switch to dark mode",
+            "Passer en mode clair": "Switch to light mode",
+            "Changer de thème": "Change theme",
+            "Personnalisation": "Customization",
+            "Réinitialiser les données par défaut": "Reset to default data",
+            "Réinitialiser": "Reset",
+            "Titre du graphique": "Chart title",
+            "Ex: Évolution des revenus": "E.g. Revenue growth",
+            "Sous-titre (discret)": "Subtitle (subtle)",
+            "Ex: En milliards de dollars — Données trimestrielles": "E.g. In billions of dollars — Quarterly data",
+            "Source (bas à gauche)": "Source (bottom left)",
+            "Ex: Eurostat, 2026": "E.g. Eurostat, 2026",
+            "Format des nombres": "Number format",
+            "Auto (sans .00)": "Auto (no .00)",
+            "Entier (0 déc.)": "Integer (0 dec.)",
+            "1 décimale (0.0)": "1 decimal (0.0)",
+            "2 décimales (0.00)": "2 decimals (0.00)",
+            "Type de graphique": "Chart type",
+            "Comparaison & Évolution": "Comparison & Trend",
+            "Barres verticales": "Vertical bars",
+            "Barres horizontales": "Horizontal bars",
+            "Combiné (Barres + Ligne)": "Combo (Bars + Line)",
+            "Courbe": "Line",
+            "Escalier (Step)": "Step",
+            "Zone": "Area",
+            "Nuage de points": "Scatter",
+            "Répartition & Proportions": "Breakdown & Proportions",
+            "Anneau (Donut)": "Donut",
+            "Camembert (Pie)": "Pie",
+            "Aire polaire": "Polar area",
+            "Jauges radiales": "Radial gauges",
+            "Police du graphique": "Chart font",
+            "Playfair (Éditorial)": "Playfair (Editorial)",
+            "Format d'affichage & export": "Display & export format",
+            "Légende": "Legend",
+            "Valeurs": "Values",
+            "Tendance": "Trend",
+            "Moyenne": "Average",
+            "Ombres": "Shadows",
+            "Fond transparent": "Transparent background",
+            "Empilé": "Stacked",
+            "Double axe Y": "Dual Y axis",
+            "Colorer les valeurs positives et négatives avec un dégradé selon leur intensité": "Color positive and negative values with a gradient based on their size",
+            "Couleurs +/−": "+/− colors",
+            "Couleurs conditionnelles": "Conditional colors",
+            "Couleur des valeurs positives": "Color of positive values",
+            "Positif": "Positive",
+            "Couleur des valeurs négatives": "Color of negative values",
+            "Négatif": "Negative",
+            "Intensité de la couleur proportionnelle à la valeur (ex : -5 plus clair que -100)": "Color intensity proportional to the value (e.g. -5 lighter than -100)",
+            "Fondu": "Gradient",
+            "S’applique aux barres, aux colonnes du combiné et aux points des courbes, zones et nuages.": "Applies to bars, combo columns and the points of line, area and scatter charts.",
+            "Non disponible pour ce type de graphique (barres, combiné, courbe, escalier, zone ou nuage).": "Not available for this chart type (bars, combo, line, step, area or scatter).",
+            "Axes Y (Bornes, Unités & Log)": "Y axes (Bounds, Units & Log)",
+            "Axe Y gauche (Principal)": "Left Y axis (Primary)",
+            "Titre (ex: Revenus)": "Title (e.g. Revenue)",
+            "Unité": "Unit",
+            "Min (Auto)": "Min (Auto)",
+            "Max (Auto)": "Max (Auto)",
+            "Activer l'échelle logarithmique sur l'axe principal": "Use a logarithmic scale on the primary axis",
+            "Axe Y droit (Secondaire)": "Right Y axis (Secondary)",
+            "Placer le 0 des deux axes à la même hauteur (bornes Min/Max automatiques uniquement)": "Put both axes' 0 at the same height (automatic Min/Max only)",
+            "Aligner les 0": "Align zeros",
+            "Titre (ex: Marge)": "Title (e.g. Margin)",
+            "Ex: %": "E.g. %",
+            "Activer l'échelle logarithmique sur l'axe secondaire": "Use a logarithmic scale on the secondary axis",
+            "Palettes harmonisées": "Curated palettes",
+            "Océan": "Ocean",
+            "Émeraude": "Emerald",
+            "Solaire": "Solar",
+            "Crépuscule": "Sunset",
+            "Séries (Légende)": "Series (Legend)",
+            "Ce graphique affiche la première série et utilise la couleur de chaque donnée.": "This chart shows the first series and uses each data point's color.",
+            "Couleur de la série": "Series color",
+            "+ Ajouter une série": "+ Add a series",
+            "Données": "Data",
+            "Trier par ordre croissant (recliquer pour annuler)": "Sort ascending (click again to undo)",
+            "Croissant": "Ascending",
+            "Trier par ordre décroissant (recliquer pour annuler)": "Sort descending (click again to undo)",
+            "Décroissant": "Descending",
+            "Glisser pour réordonner": "Drag to reorder",
+            "Glisser pour réordonner cette série": "Drag to reorder this series",
+            "Couleur de cette donnée": "Color of this data point",
+            "Nom": "Name",
+            "Valeur": "Value",
+            "Marquer comme estimation (opacité réduite)": "Mark as estimate (reduced opacity)",
+            "Marquer cette valeur comme estimation (opacité réduite)": "Mark this value as an estimate (reduced opacity)",
+            "Donnée marquée comme estimation (cliquer pour retirer)": "Marked as an estimate (click to remove)",
+            "Est.": "Est.",
+            "(Est.)": "(Est.)",
+            "Monter cette donnée": "Move this data point up",
+            "Descendre cette donnée": "Move this data point down",
+            "Masquer cette donnée": "Hide this data point",
+            "Afficher cette donnée": "Show this data point",
+            "Supprimer cette ligne": "Delete this row",
+            "Nouvelle donnée": "New data point",
+            "Nom de la catégorie": "Category name",
+            "Catégorie (ex: Avril 2025)": "Category (e.g. April 2025)",
+            "Catégorie": "Category",
+            "Importer un fichier CSV ou Excel (.xlsx)": "Import a CSV or Excel file (.xlsx)",
+            "Importer CSV/XLSX": "Import CSV/XLSX",
+            "Repères & Annotations": "Markers & Annotations",
+            "Les repères d'évènements s'affichent sur les graphiques cartésiens (Barres, Combiné, Courbe, Escalier, Zone, Nuage).": "Event markers are shown on cartesian charts (Bars, Combo, Line, Step, Area, Scatter).",
+            "Ajouter un repère": "Add a marker",
+            "Axe X (Date)": "X axis (Date)",
+            "Axe Y (Seuil)": "Y axis (Threshold)",
+            "Seuil sur l’axe Y gauche": "Threshold on the left Y axis",
+            "Seuil sur l’axe Y droit": "Threshold on the right Y axis",
+            "Couleur du repère": "Marker color",
+            "Supprimer ce repère": "Delete this marker",
+            "Valeur Y (ex: 150)": "Y value (e.g. 150)",
+            "Valeur X (ex: Q2)": "X value (e.g. Q2)",
+            "Libellé (ex: Split 10:1)": "Label (e.g. 10:1 split)",
+            "Glisser pour réordonner ce repère": "Drag to reorder this marker",
+            "Monter cette série": "Move this series up",
+            "Descendre cette série": "Move this series down",
+            "Supprimer cette série": "Delete this series",
+            "Associer à l’axe vertical gauche": "Attach to the left vertical axis",
+            "Axe G": "Left axis",
+            "Associer au second axe vertical à droite": "Attach to the second vertical axis on the right",
+            "Axe D": "Right axis",
+            "Afficher ou masquer les valeurs de cette série sur le graphique": "Show or hide this series' values on the chart",
+            "Valeurs : oui": "Values: on",
+            "Valeurs : non": "Values: off",
+            "Barres": "Bars",
+            "Ligne": "Line",
+            "Ouvrir la galerie d'exemples": "Open the examples gallery",
+            "Exemples": "Examples",
+            "Ouvrir la bibliothèque locale de graphiques": "Open the local chart library",
+            "Bibliothèque": "Library",
+            "Plein écran": "Fullscreen",
+            "Quitter le plein écran": "Exit fullscreen",
+            "Mode Embed interactif (iframe)": "Interactive embed (iframe)",
+            "Copier le lien éditable": "Copy the editable link",
+            "Copier le prompt pour créer un graphique avec une IA (ChatGPT, Claude…)": "Copy the prompt to create a chart with an AI (ChatGPT, Claude…)",
+            "Copier l'image HD dans le presse-papier": "Copy the HD image to the clipboard",
+            "Copier": "Copy",
+            "Exporter": "Export",
+            "Netteté max, gère la transparence": "Maximum sharpness, supports transparency",
+            "Format universel léger, fond plein": "Lightweight universal format, solid background",
+            "Optimisé web + transparence": "Web-optimized + transparency",
+            "HTML (Interactif)": "HTML (Interactive)",
+            "Autonome avec survol des données": "Standalone with data on hover",
+            "Prêt pour rapports & impressions": "Ready for reports & printing",
+            "SVG (Vectoriel)": "SVG (Vector)",
+            "Zoom infini pour Figma / Keynote": "Infinite zoom for Figma / Keynote",
+            "CSV (Données)": "CSV (Data)",
+            "Tableau compatible Excel / Sheets": "Spreadsheet for Excel / Sheets",
+            "Intégrer le graphique (Embed interactif)": "Embed the chart (interactive)",
+            "Fermer": "Close",
+            "Collez ce code dans Notion, Substack, un blog ou votre portfolio pour afficher un graphique interactif au survol, sans aucun serveur.": "Paste this code into Notion, Substack, a blog or your portfolio to show an interactive chart, with no server at all.",
+            "Thème de l'intégration": "Embed theme",
+            "Thème actuel": "Current theme",
+            "Mode clair forcé": "Always light",
+            "Mode sombre forcé": "Always dark",
+            "Hauteur iframe (px)": "Iframe height (px)",
+            "Tester l'embed": "Test the embed",
+            "Copier l'URL": "Copy URL",
+            "Copier l'iframe": "Copy iframe",
+            "Bibliothèque locale": "Local library",
+            "Sauvegardez plusieurs graphiques dans votre navigateur (localStorage) pour les retrouver, les dupliquer ou les supprimer à tout moment.": "Save several charts in your browser (localStorage) to reopen, duplicate or delete them at any time.",
+            "Nom du graphique à enregistrer...": "Name of the chart to save...",
+            "Écraser la version actuellement chargée": "Overwrite the currently loaded version",
+            "Mettre à jour": "Update",
+            "Enregistrer": "Save",
+            "Tout vider": "Clear all",
+            "Confirmer la suppression ?": "Confirm deletion?",
+            "Aucun graphique enregistré dans votre bibliothèque locale.": "No chart saved in your local library yet.",
+            "Donnez un nom ci-dessus et cliquez sur": "Enter a name above and click",
+            "Actif": "Active",
+            "Charger ce graphique": "Load this chart",
+            "Charger": "Load",
+            "Dupliquer dans la bibliothèque": "Duplicate in the library",
+            "Supprimer de la bibliothèque": "Delete from the library",
+            "Mon graphique": "My chart",
+            "Graphique sans titre": "Untitled chart",
+            "Galerie d'exemples": "Examples gallery",
+            "Galerie d’exemples": "Examples gallery",
+            "Ouvrez un exemple en un clic, puis remplacez les données par les vôtres. Les chiffres sont fictifs.": "Open an example in one click, then replace the data with yours. The figures are fictional.",
+            "MyPlot est un studio en ligne gratuit pour créer des graphiques épurés, de qualité éditoriale, prêts à publier dans un rapport, une présentation, un article ou sur les réseaux sociaux.": "MyPlot is a free online studio for clean, editorial-quality charts, ready to publish in a report, a presentation, an article or on social media.",
+            "Ce que vous pouvez faire": "What you can do",
+            "12 types de graphiques : barres, combiné, courbe, zone, nuage, radar, anneau, camembert…": "12 chart types: bars, combo, line, area, scatter, radar, donut, pie…",
+            "Import CSV, TSV et Excel, ou saisie directe des données.": "CSV, TSV and Excel import, or type your data directly.",
+            "Double axe Y, tendance, moyenne, estimations, annotations, couleurs positives / négatives.": "Dual Y axis, trend, average, estimates, annotations, positive / negative colors.",
+            "Export PNG, JPEG, WebP, SVG, PDF, HTML interactif et CSV.": "Export to PNG, JPEG, WebP, SVG, PDF, interactive HTML and CSV.",
+            "Lien de partage éditable, intégration iframe, création par IA avec le bouton ✨.": "Editable share link, iframe embed, AI creation with the ✨ button.",
+            "Confidentialité": "Privacy",
+            "Aucun compte, aucun serveur : vos données restent dans votre navigateur. Seules des statistiques de visite anonymes, sans cookies, peuvent être mesurées.": "No account, no server: your data stays in your browser. Only anonymous, cookie-free visit statistics may be collected.",
+            "Application": "App",
+            "MyPlot s'installe comme une application et fonctionne hors ligne une fois chargé.": "MyPlot can be installed as an app and works offline once loaded.",
+            "Installer l'application": "Install the app",
+            "Raccourcis clavier": "Keyboard shortcuts",
+            "Voir les raccourcis": "See shortcuts",
+            "Projet": "Project",
+            "Créé par": "Made by",
+            ". Code source sur": ". Source code on",
+            "Navigation mobile": "Mobile navigation",
+            "Réglages": "Settings",
+            "Aperçu": "Preview",
+            "Enregistrer dans la bibliothèque": "Save to the library",
+            "Ouvrir le menu Exporter": "Open the Export menu",
+            "Copier l’image HD": "Copy the HD image",
+            "Mode clair / sombre": "Light / dark mode",
+            "Afficher les raccourcis": "Show shortcuts",
+            "Échap": "Esc",
+            "Fermer les fenêtres": "Close windows",
+            "Chiffre d’affaires trimestriel": "Quarterly revenue",
+            "Combiné": "Combo",
+            "Escalier": "Step",
+            "Nuage": "Scatter",
+            "Anneau": "Donut",
+            "Camembert": "Pie",
+            "Jauges": "Gauges",
+            "Barres horiz.": "Horiz. bars",
+            "Ajoutez une 2e série pour afficher le second axe à droite": "Add a 2nd series to show the right axis",
+            "Ajoutez une 2e série pour combiner barres et ligne": "Add a 2nd series to combine bars and line",
+            "Aucune ligne de données valide détectée": "No valid data row found",
+            "Bibliothèque locale vidée": "Local library cleared",
+            "Code <iframe> interactif copié !": "Interactive <iframe> code copied!",
+            "Copie bloquée par le navigateur (utilisez Exporter)": "Copy blocked by the browser (use Export)",
+            "Couleurs +/− disponibles sur Barres, Combiné, Courbe, Escalier, Zone et Nuage": "+/− colors are available on Bars, Combo, Line, Step, Area and Scatter",
+            "Courbe de tendance désactivée en mode empilé": "Trend line turned off in stacked mode",
+            "Document PDF HD exporté !": "HD PDF document exported!",
+            "Données CSV exportées !": "CSV data exported!",
+            "Double axe Y disponible sur Barres, Combiné, Courbe, Escalier, Zone et Nuage": "Dual Y axis is available on Bars, Combo, Line, Step, Area and Scatter",
+            "Double axe Y désactivé en mode empilé": "Dual Y axis turned off in stacked mode",
+            "Espace localStorage insuffisant": "Not enough localStorage space",
+            "Feuille introuvable dans le fichier": "Sheet not found in the file",
+            "Fichier HTML interactif exporté !": "Interactive HTML file exported!",
+            "Fichier vectoriel SVG exporté !": "SVG vector file exported!",
+            "Graphique chargé depuis le lien partagé": "Chart loaded from the shared link",
+            "Graphique créé depuis le lien": "Chart created from the link",
+            "Graphique réinitialisé": "Chart reset",
+            "Graphique supprimé": "Chart deleted",
+            "Il faut au moins 2 colonnes (Catégorie + Valeur)": "At least 2 columns are needed (Category + Value)",
+            "Image JPEG HD exportée !": "HD JPEG image exported!",
+            "Image PNG HD exportée !": "HD PNG image exported!",
+            "Image WebP HD exportée !": "HD WebP image exported!",
+            "Image PNG transparente HD copiée !": "Transparent HD PNG copied!",
+            "Image HD copiée dans le presse-papier !": "HD image copied to the clipboard!",
+            "Impossible de copier le code iframe": "Couldn't copy the iframe code",
+            "Impossible de copier le lien": "Couldn't copy the link",
+            "Impossible de copier le prompt": "Couldn't copy the prompt",
+            "Impossible de copier l’URL embed": "Couldn't copy the embed URL",
+            "Impossible de lire ce fichier CSV/XLSX": "Couldn't read this CSV/XLSX file",
+            "La courbe de tendance s’affiche sur Barres, Combiné, Courbe, Escalier, Zone et Nuage": "The trend line is shown on Bars, Combo, Line, Step, Area and Scatter",
+            "Le fichier importé est vide": "The imported file is empty",
+            "Librairie Excel indisponible hors-ligne (utilisez un .csv)": "Excel library unavailable offline (use a .csv)",
+            "Lien éditable copié dans le presse-papier !": "Editable link copied to the clipboard!",
+            "Mode empilé désactivé pour afficher la courbe de tendance": "Stacked mode turned off to show the trend line",
+            "Mode empilé désactivé pour utiliser deux échelles verticales": "Stacked mode turned off to use two vertical scales",
+            "Prompt copié : colle-le dans ton IA avec tes données": "Prompt copied: paste it into your AI with your data",
+            "Tri désactivé (ordre d’origine rétabli)": "Sorting off (original order restored)",
+            "URL Embed interactive copiée !": "Interactive embed URL copied!",
+            "Données triées par ordre croissant": "Data sorted in ascending order",
+            "Données triées par ordre décroissant": "Data sorted in descending order",
+            "Échelle log : attention, certaines valeurs de l’axe droit sont ≤ 0": "Log scale: careful, some right-axis values are ≤ 0",
+            "Échelle log : attention, certaines valeurs de l’axe gauche sont ≤ 0": "Log scale: careful, some left-axis values are ≤ 0",
+            "Données fictives": "Fictional data",
+            "Made with": "Made with"
+        };
+        /*__I18N_DICT_END__*/
+
+        const I18N_PATTERNS = [
+            [/^Moyenne : (.+)$/, 'Average: $1'],
+            [/^Série (\d+)$/, 'Series $1'],
+            [/^Nom de la série (\d+)$/, 'Series $1 name'],
+            [/^Auto : (.+)$/, (m, names) => 'Auto: ' + names.split(' / ').map(x => t(x)).join(' / ')],
+            [/^« (.+) » enregistré dans la bibliothèque !$/, '“$1” saved to the library!'],
+            [/^« (.+) » mis à jour !$/, '“$1” updated!'],
+            [/^« (.+) » chargé !$/, '“$1” loaded!'],
+            [/^« (.+) » supprimé$/, '“$1” deleted'],
+            [/^« (.+) » dupliqué$/, '“$1” duplicated'],
+            [/^(.+) \(copie\)$/, '$1 (copy)'],
+            [/^Lien JSON invalide : (.+)$/, 'Invalid JSON link: $1'],
+            [/^(\d+) graphiques?$/, '$1 chart(s)'],
+            [/^(\d+) séries?$/, '$1 series'],
+            [/^(\d+) lignes?$/, '$1 row(s)'],
+            [/^(\d+) données?$/, '$1 data point(s)'],
+            [/^Modifié le (.+)$/, 'Edited $1'],
+            [/^Enregistré le (.+)$/, 'Saved $1'],
+            [/^(\d+) séries? · (\d+) données?$/, '$1 series · $2 data points'],
+            [/^Copie de « (.+) » créée$/, 'Copy of “$1” created'],
+            [/^Palette « (.+) » appliquée$/, '“$1” palette applied'],
+            [/^(\d+) lignes? et (\d+) séries? importées \((.+)\)$/, '$1 row(s) and $2 series imported ($3)'],
+            [/^Item (\d+)$/, 'Item $1'],
+            [/^Évènement (\d+)$/, 'Event $1'],
+            [/^Erreur lors de l'export (.+)$/, 'Error while exporting $1'],
+            [/^Exemple « (.+) » chargé$/, 'Example “$1” loaded']
+        ];
+
+        function t(fr) {
+            if (currentLang !== 'en') return fr;
+            const key = String(fr);
+            if (Object.prototype.hasOwnProperty.call(I18N_EN, key)) return I18N_EN[key];
+            for (const [re, rep] of I18N_PATTERNS) {
+                if (re.test(key)) return key.replace(re, rep);
+            }
+            return fr;
+        }
+
+        function translateString(raw) {
+            if (!raw) return null;
+            const trimmed = raw.replace(/\s+/g, ' ').trim();
+            if (!trimmed) return null;
+            const tr = t(trimmed);
+            if (tr === trimmed) return null;
+            const lead = raw.match(/^\s*/)[0];
+            const trail = raw.match(/\s*$/)[0];
+            return lead + tr + trail;
+        }
+
+        const I18N_ATTRS = ['title', 'placeholder', 'aria-label'];
+        const i18nTextOrig = new Map();
+        let i18nApplying = false;
+
+        function isI18nSkipped(node) {
+            const el = node.nodeType === 1 ? node : node.parentElement;
+            if (!el) return true;
+            if (el.closest('script, style, textarea, [data-i18n-skip], #displayTitle, #displaySubtitle, #displaySource, .library-item-name')) return true;
+            return false;
+        }
+
+        function translateTextNode(node) {
+            if (isI18nSkipped(node)) return;
+            const cur = node.nodeValue;
+            const stored = i18nTextOrig.get(node);
+            if (stored && stored.en === cur) return;
+            const tr = translateString(cur);
+            if (tr === null) return;
+            if (i18nTextOrig.size > 4000) {
+                i18nTextOrig.forEach((v, k) => { if (!k.isConnected) i18nTextOrig.delete(k); });
+            }
+            i18nTextOrig.set(node, { fr: cur, en: tr });
+            node.nodeValue = tr;
+        }
+
+        function translateElementAttrs(el) {
+            if (isI18nSkipped(el)) return;
+            I18N_ATTRS.forEach(attr => {
+                if (!el.hasAttribute(attr)) return;
+                const cur = el.getAttribute(attr);
+                const origKey = 'data-i18n-fr-' + attr;
+                const doneKey = 'data-i18n-en-' + attr;
+                if (el.getAttribute(doneKey) === cur) return;
+                const tr = translateString(cur);
+                if (tr === null) return;
+                el.setAttribute(origKey, cur);
+                el.setAttribute(doneKey, tr);
+                el.setAttribute(attr, tr);
+            });
+            if (el.tagName === 'OPTION' || el.tagName === 'OPTGROUP') {
+                if (el.tagName === 'OPTGROUP' && el.label) {
+                    const tr = translateString(el.label);
+                    if (tr !== null) { el.setAttribute('data-i18n-fr-label', el.label); el.label = tr; }
+                }
+            }
+        }
+
+        function translateTree(root) {
+            if (!root) return;
+            if (root.nodeType === 3) { translateTextNode(root); return; }
+            if (root.nodeType !== 1) return;
+            translateElementAttrs(root);
+            const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT | NodeFilter.SHOW_ELEMENT);
+            let n = walker.nextNode();
+            while (n) {
+                if (n.nodeType === 3) translateTextNode(n);
+                else translateElementAttrs(n);
+                n = walker.nextNode();
+            }
+        }
+
+        function restoreFrench() {
+            i18nTextOrig.forEach((v, node) => {
+                if (node.isConnected && node.nodeValue === v.en) node.nodeValue = v.fr;
+            });
+            i18nTextOrig.clear();
+            document.querySelectorAll('*').forEach(el => {
+                I18N_ATTRS.forEach(attr => {
+                    const orig = el.getAttribute('data-i18n-fr-' + attr);
+                    if (orig !== null) {
+                        if (el.getAttribute(attr) === el.getAttribute('data-i18n-en-' + attr)) el.setAttribute(attr, orig);
+                        el.removeAttribute('data-i18n-fr-' + attr);
+                        el.removeAttribute('data-i18n-en-' + attr);
+                    }
+                });
+                const lbl = el.getAttribute('data-i18n-fr-label');
+                if (lbl !== null) { el.label = lbl; el.removeAttribute('data-i18n-fr-label'); }
+            });
+        }
+
+        const i18nObserver = new MutationObserver((mutations) => {
+            if (currentLang !== 'en' || i18nApplying) return;
+            i18nApplying = true;
+            try {
+                mutations.forEach(m => {
+                    if (m.type === 'characterData') translateTextNode(m.target);
+                    else if (m.type === 'attributes') translateElementAttrs(m.target);
+                    else m.addedNodes.forEach(n => translateTree(n));
+                });
+            } finally {
+                i18nApplying = false;
+            }
+        });
+
+        function updateLangToggleButton() {
+            const btn = document.getElementById('langToggleBtn');
+            if (!btn) return;
+            btn.textContent = currentLang === 'en' ? 'FR' : 'EN';
+            btn.setAttribute('data-i18n-skip', '');
+            btn.title = currentLang === 'en' ? 'Passer en français' : 'Switch to English';
+        }
+
+        function applyLanguage(lang, rerender = true) {
+            currentLang = lang === 'en' ? 'en' : 'fr';
+            document.documentElement.setAttribute('lang', currentLang);
+            document.title = currentLang === 'en' ? 'MyPlot — Modern charts, ready to publish' : 'MyPlot — Graphiques Modernes';
+            if (currentLang === 'en') {
+                translateTree(document.body);
+                i18nObserver.observe(document.body, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: I18N_ATTRS });
+            } else {
+                i18nObserver.disconnect();
+                restoreFrench();
+            }
+            updateLangToggleButton();
+            if (rerender && typeof chart !== 'undefined' && chart) {
+                renderSeriesList();
+                renderAnnotationsList();
+                updateUI(true);
+            }
+        }
+
+        function toggleLanguage() {
+            const next = currentLang === 'en' ? 'fr' : 'en';
+            try { localStorage.setItem('myplot-lang', next); } catch (e) { /* stockage indisponible */ }
+            applyLanguage(next, true);
+            trackEvent('langue-' + next);
+        }
+
+        /* ============================================================
+           Statistiques de visite sans cookies (GoatCounter)
+           Renseigner le code du compte (ex. 'myplot' pour myplot.goatcounter.com)
+           ============================================================ */
+        const ANALYTICS_GOATCOUNTER_CODE = '';
+
+        function initAnalytics() {
+            if (!ANALYTICS_GOATCOUNTER_CODE) return;
+            if (!/^https?:$/.test(window.location.protocol)) return;
+            if (/^(localhost|127\.|0\.0\.0\.0)/.test(window.location.hostname)) return;
+            const s = document.createElement('script');
+            s.async = true;
+            s.src = 'https://gc.zgo.at/count.js';
+            s.setAttribute('data-goatcounter', `https://${ANALYTICS_GOATCOUNTER_CODE}.goatcounter.com/count`);
+            // Les données d'un graphique (hash de l'URL) ne sont jamais envoyées
+            s.setAttribute('data-goatcounter-settings', JSON.stringify({ path: isEmbedMode ? '/embed' : '/' }));
+            document.head.appendChild(s);
+        }
+
+        function trackEvent(name) {
+            try {
+                if (window.goatcounter && typeof window.goatcounter.count === 'function') {
+                    window.goatcounter.count({ path: String(name), title: String(name), event: true });
+                }
+            } catch (e) { /* statistiques facultatives */ }
+        }
+
+        /* ============================================================
+           Version mobile : onglets Réglages / Aperçu
+           ============================================================ */
+        const MOBILE_QUERY = window.matchMedia('(max-width: 860px)');
+
+        function setMobileView(view) {
+            const isSettings = view === 'settings';
+            document.body.classList.toggle('mobile-view-settings', isSettings);
+            document.body.classList.toggle('mobile-view-preview', !isSettings);
+            const tS = document.getElementById('mobileTabSettings');
+            const tP = document.getElementById('mobileTabPreview');
+            if (tS) tS.classList.toggle('active', isSettings);
+            if (tP) tP.classList.toggle('active', !isSettings);
+            if (!isSettings && MOBILE_QUERY.matches) scheduleCleanRerender(30);
+        }
+
+        if (MOBILE_QUERY.addEventListener) {
+            MOBILE_QUERY.addEventListener('change', () => scheduleCleanRerender(80));
+        }
+
+        /* ============================================================
+           Galerie d'exemples (données fictives)
+           ============================================================ */
+        const GALLERY_EXAMPLES = [
+            {
+                id: 'ca-trimestriel',
+                fr: { name: 'Chiffre d’affaires trimestriel', meta: 'Barres · estimation' },
+                en: { name: 'Quarterly revenue', meta: 'Bars · estimate' },
+                spec: (en) => ({
+                    title: en ? 'Revenue keeps growing' : 'Le chiffre d’affaires poursuit sa hausse',
+                    subtitle: en ? 'In millions of euros, Q4 estimated' : 'En millions d’euros, T4 estimé',
+                    source: en ? 'Fictional data' : 'Données fictives',
+                    type: 'bar',
+                    labels: en ? ['Q1', 'Q2', 'Q3', 'Q4'] : ['T1', 'T2', 'T3', 'T4'],
+                    series: [{ name: en ? 'Revenue' : 'Chiffre d’affaires', data: [12.4, 14.1, 15.8, 17.5], estimated: [false, false, false, true] }],
+                    options: { values: true, palette: 'ocean' }
+                })
+            },
+            {
+                id: 'revenus-marge',
+                fr: { name: 'Revenus et marge', meta: 'Combiné · double axe' },
+                en: { name: 'Revenue and margin', meta: 'Combo · dual axis' },
+                spec: (en) => ({
+                    title: en ? 'Revenue up, margin under pressure' : 'Revenus en hausse, marge sous pression',
+                    subtitle: en ? 'Revenue (M€, left) and operating margin (%, right)' : 'Revenus (M€, gauche) et marge opérationnelle (%, droite)',
+                    source: en ? 'Fictional data' : 'Données fictives',
+                    type: 'combo',
+                    labels: ['2020', '2021', '2022', '2023', '2024', '2025'],
+                    series: [
+                        { name: en ? 'Revenue' : 'Revenus', data: [42, 48, 55, 61, 69, 76], type: 'column' },
+                        { name: en ? 'Operating margin' : 'Marge opérationnelle', data: [18, 19.5, 17, 15.2, 14.1, 13.4], type: 'line', axis: 'right', showValues: false }
+                    ],
+                    axes: { left: { title: en ? 'Revenue' : 'Revenus', unit: 'M€' }, right: { title: en ? 'Margin' : 'Marge', unit: '%' } },
+                    options: { values: true, palette: 'finance' }
+                })
+            },
+            {
+                id: 'resultat-mensuel',
+                fr: { name: 'Résultat mensuel', meta: 'Barres · couleurs +/−' },
+                en: { name: 'Monthly result', meta: 'Bars · +/− colors' },
+                spec: (en) => ({
+                    title: en ? 'A volatile year' : 'Une année en dents de scie',
+                    subtitle: en ? 'Monthly result, in thousands of euros' : 'Résultat mensuel, en milliers d’euros',
+                    source: en ? 'Fictional data' : 'Données fictives',
+                    type: 'bar',
+                    labels: en
+                        ? ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
+                        : ['Janv.', 'Févr.', 'Mars', 'Avr.', 'Mai', 'Juin', 'Juil.', 'Août', 'Sept.', 'Oct.', 'Nov.', 'Déc.'],
+                    series: [{ name: en ? 'Result' : 'Résultat', data: [24, -8, 15, 31, -22, 9, 4, -35, 18, 27, -5, 42] }],
+                    options: { values: true, conditionalColors: true, average: true }
+                })
+            },
+            {
+                id: 'temperatures',
+                fr: { name: 'Températures moyennes', meta: 'Courbes · deux séries' },
+                en: { name: 'Average temperatures', meta: 'Lines · two series' },
+                spec: (en) => ({
+                    title: en ? 'City A is warmer all year round' : 'La ville A plus chaude toute l’année',
+                    subtitle: en ? 'Average monthly temperature, in °C' : 'Température moyenne mensuelle, en °C',
+                    source: en ? 'Fictional data' : 'Données fictives',
+                    type: 'line',
+                    labels: en
+                        ? ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
+                        : ['Janv.', 'Févr.', 'Mars', 'Avr.', 'Mai', 'Juin', 'Juil.', 'Août', 'Sept.', 'Oct.', 'Nov.', 'Déc.'],
+                    series: [
+                        { name: en ? 'City A' : 'Ville A', data: [8, 9, 12, 15, 19, 23, 26, 26, 22, 18, 12, 9] },
+                        { name: en ? 'City B' : 'Ville B', data: [2, 3, 7, 10, 14, 18, 20, 20, 16, 11, 6, 3] }
+                    ],
+                    axes: { left: { unit: '°C' } },
+                    options: { palette: 'sunset' }
+                })
+            },
+            {
+                id: 'parts-de-marche',
+                fr: { name: 'Parts de marché', meta: 'Anneau · répartition' },
+                en: { name: 'Market share', meta: 'Donut · breakdown' },
+                spec: (en) => ({
+                    title: en ? 'Three players share the market' : 'Trois acteurs se partagent le marché',
+                    subtitle: en ? 'Market share in 2025, in %' : 'Parts de marché en 2025, en %',
+                    source: en ? 'Fictional data' : 'Données fictives',
+                    type: 'donut',
+                    labels: en ? ['Company A', 'Company B', 'Company C', 'Others'] : ['Société A', 'Société B', 'Société C', 'Autres'],
+                    series: [{ name: en ? 'Share' : 'Part', data: [38, 27, 21, 14] }],
+                    options: { palette: 'iris' }
+                })
+            },
+            {
+                id: 'satisfaction',
+                fr: { name: 'Enquête de satisfaction', meta: 'Barres horizontales' },
+                en: { name: 'Satisfaction survey', meta: 'Horizontal bars' },
+                spec: (en) => ({
+                    title: en ? 'Customer service is the top priority' : 'Le service client, premier chantier',
+                    subtitle: en ? 'Share of satisfied customers, in %' : 'Part de clients satisfaits, en %',
+                    source: en ? 'Fictional data' : 'Données fictives',
+                    type: 'bar-horizontal',
+                    labels: en ? ['Product quality', 'Price', 'Delivery', 'Website', 'Customer service'] : ['Qualité du produit', 'Prix', 'Livraison', 'Site web', 'Service client'],
+                    series: [{ name: en ? 'Satisfied' : 'Satisfaits', data: [86, 71, 78, 74, 52] }],
+                    axes: { left: { unit: '%' } },
+                    options: { values: true, palette: 'emerald' }
+                })
+            },
+            {
+                id: 'competences',
+                fr: { name: 'Profil de compétences', meta: 'Radar · comparaison' },
+                en: { name: 'Skills profile', meta: 'Radar · comparison' },
+                spec: (en) => ({
+                    title: en ? 'Two complementary profiles' : 'Deux profils complémentaires',
+                    subtitle: en ? 'Score out of 10' : 'Note sur 10',
+                    source: en ? 'Fictional data' : 'Données fictives',
+                    type: 'radar',
+                    labels: en ? ['Analysis', 'Design', 'Code', 'Writing', 'Management', 'Data'] : ['Analyse', 'Design', 'Code', 'Rédaction', 'Gestion', 'Data'],
+                    series: [
+                        { name: en ? 'Profile A' : 'Profil A', data: [9, 5, 8, 6, 4, 9] },
+                        { name: en ? 'Profile B' : 'Profil B', data: [6, 9, 4, 8, 8, 5] }
+                    ],
+                    options: { palette: 'cyber' }
+                })
+            },
+            {
+                id: 'trafic',
+                fr: { name: 'Trafic du site web', meta: 'Zone · tendance' },
+                en: { name: 'Website traffic', meta: 'Area · trend' },
+                spec: (en) => ({
+                    title: en ? 'Traffic doubled in a year' : 'Le trafic a doublé en un an',
+                    subtitle: en ? 'Monthly visitors, in thousands' : 'Visiteurs mensuels, en milliers',
+                    source: en ? 'Fictional data' : 'Données fictives',
+                    type: 'area',
+                    labels: en
+                        ? ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
+                        : ['Janv.', 'Févr.', 'Mars', 'Avr.', 'Mai', 'Juin', 'Juil.', 'Août', 'Sept.', 'Oct.', 'Nov.', 'Déc.'],
+                    series: [{ name: en ? 'Visitors' : 'Visiteurs', data: [41, 44, 49, 47, 55, 58, 54, 61, 68, 72, 79, 86] }],
+                    options: { trend: true, palette: 'nordic' }
+                })
+            }
+        ];
+
+        function galleryThumbSvg(spec, color) {
+            const data = (spec.series[0] && spec.series[0].data) || [];
+            const W = 180, H = 64, pad = 4;
+            const isCirc = ['donut', 'pie', 'polarArea', 'radialBar'].includes(spec.type);
+            if (isCirc) {
+                const total = data.reduce((a, b) => a + Math.max(0, b), 0) || 1;
+                const cols = getPaletteColors(spec.options && spec.options.palette || 'nordic', isDarkMode);
+                let acc = -Math.PI / 2;
+                const cx = W / 2, cy = H / 2, r = 26;
+                const arcs = data.map((v, i) => {
+                    const a = (Math.max(0, v) / total) * Math.PI * 2;
+                    const x1 = cx + r * Math.cos(acc), y1 = cy + r * Math.sin(acc);
+                    acc += a;
+                    const x2 = cx + r * Math.cos(acc), y2 = cy + r * Math.sin(acc);
+                    return `<path d="M${x1.toFixed(1)} ${y1.toFixed(1)} A${r} ${r} 0 ${a > Math.PI ? 1 : 0} 1 ${x2.toFixed(1)} ${y2.toFixed(1)}" stroke="${cols[i % cols.length]}" stroke-width="10" fill="none"/>`;
+                }).join('');
+                return `<svg class="gallery-thumb" viewBox="0 0 ${W} ${H}" aria-hidden="true">${arcs}</svg>`;
+            }
+            const min = Math.min(0, ...data), max = Math.max(0, ...data);
+            const span = (max - min) || 1;
+            const y = (v) => pad + (H - 2 * pad) * (1 - (v - min) / span);
+            const n = data.length || 1;
+            if (spec.type === 'bar' || spec.type === 'combo' || spec.type === 'bar-horizontal') {
+                const bw = (W - 2 * pad) / n;
+                const cond = spec.options && spec.options.conditionalColors;
+                const bars = data.map((v, i) => {
+                    const top = Math.min(y(v), y(0)), h = Math.max(1.5, Math.abs(y(v) - y(0)));
+                    const c = cond ? (v < 0 ? '#ef4444' : '#22c55e') : color;
+                    return `<rect x="${(pad + i * bw + bw * 0.18).toFixed(1)}" y="${top.toFixed(1)}" width="${(bw * 0.64).toFixed(1)}" height="${h.toFixed(1)}" rx="2" fill="${c}"/>`;
+                }).join('');
+                return `<svg class="gallery-thumb" viewBox="0 0 ${W} ${H}" aria-hidden="true">${bars}</svg>`;
+            }
+            const pts = data.map((v, i) => `${(pad + (i * (W - 2 * pad)) / Math.max(1, n - 1)).toFixed(1)},${y(v).toFixed(1)}`).join(' ');
+            const area = spec.type === 'area' ? `<polygon points="${pad},${H - pad} ${pts} ${W - pad},${H - pad}" fill="${color}" opacity="0.18"/>` : '';
+            return `<svg class="gallery-thumb" viewBox="0 0 ${W} ${H}" aria-hidden="true">${area}<polyline points="${pts}" fill="none" stroke="${color}" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+        }
+
+        function renderGallery() {
+            const grid = document.getElementById('galleryGrid');
+            if (!grid) return;
+            const en = currentLang === 'en';
+            grid.innerHTML = '';
+            GALLERY_EXAMPLES.forEach(ex => {
+                const spec = ex.spec(en);
+                const pal = getPaletteColors((spec.options && spec.options.palette) || 'nordic', isDarkMode);
+                const color = pal[1] || pal[0];
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'gallery-card';
+                btn.setAttribute('data-i18n-skip', '');
+                const txt = en ? ex.en : ex.fr;
+                btn.innerHTML = `${galleryThumbSvg(spec, color)}<span class="gallery-card-title">${escapeHtml(txt.name)}</span><span class="gallery-card-meta">${escapeHtml(txt.meta)}</span>`;
+                btn.onclick = () => loadGalleryExample(ex.id);
+                grid.appendChild(btn);
+            });
+        }
+
+        function applyLoadedState(newState) {
+            state = newState;
+            ensureRowIdsAndSanitize();
+            currentLibraryId = null;
+            lastSortDir = null;
+            updateSortButtonsUI();
+            syncControlsFromState();
+            renderRatios();
+            renderPalettes();
+            renderSeriesList();
+            renderDataList();
+            renderAnnotationsList();
+            updateDualAxisPanelVisibility();
+            applyAspectRatioLayout();
+            updateUI(true);
+        }
+
+        function loadGalleryExample(id) {
+            const ex = GALLERY_EXAMPLES.find(e => e.id === id);
+            if (!ex) return;
+            const en = currentLang === 'en';
+            const decoded = buildStateFromReadableSpec(ex.spec(en));
+            applyLoadedState(decoded.state);
+            closeGalleryModal();
+            if (MOBILE_QUERY.matches) setMobileView('preview');
+            showToast(en ? `Example “${ex.en.name}” loaded` : `Exemple « ${ex.fr.name} » chargé`);
+            trackEvent('exemple-' + id);
+        }
+
+        function openGalleryModal() {
+            renderGallery();
+            document.getElementById('galleryModal').classList.add('open');
+            lucide.createIcons();
+        }
+
+        function closeGalleryModal() {
+            document.getElementById('galleryModal').classList.remove('open');
+        }
+
+        /* ============================================================
+           À propos, installation (PWA) et raccourcis clavier
+           ============================================================ */
+        let deferredInstallPrompt = null;
+
+        window.addEventListener('beforeinstallprompt', (e) => {
+            e.preventDefault();
+            deferredInstallPrompt = e;
+            const btn = document.getElementById('installAppBtn');
+            if (btn) btn.style.display = 'inline-flex';
+        });
+
+        window.addEventListener('appinstalled', () => {
+            deferredInstallPrompt = null;
+            const btn = document.getElementById('installAppBtn');
+            if (btn) btn.style.display = 'none';
+            trackEvent('pwa-installee');
+        });
+
+        async function installPwa() {
+            if (!deferredInstallPrompt) return;
+            deferredInstallPrompt.prompt();
+            try { await deferredInstallPrompt.userChoice; } catch (e) { /* annulé */ }
+            deferredInstallPrompt = null;
+            const btn = document.getElementById('installAppBtn');
+            if (btn) btn.style.display = 'none';
+        }
+
+        function registerServiceWorker() {
+            if (!('serviceWorker' in navigator)) return;
+            if (!/^https?:$/.test(window.location.protocol)) return;
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('sw.js').catch(err => console.warn('Service worker indisponible', err));
+            });
+        }
+
+        function openAboutModal() {
+            document.getElementById('aboutModal').classList.add('open');
+            lucide.createIcons();
+        }
+
+        function closeAboutModal() {
+            document.getElementById('aboutModal').classList.remove('open');
+        }
+
+        const IS_MAC = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent || '');
+        const MOD_KEY_LABEL = IS_MAC ? '⌘' : 'Ctrl';
+
+        function getShortcutDefs() {
+            return [
+                { keys: [MOD_KEY_LABEL, 'S'], label: 'Enregistrer dans la bibliothèque' },
+                { keys: [MOD_KEY_LABEL, 'E'], label: 'Ouvrir le menu Exporter' },
+                { keys: [MOD_KEY_LABEL, '⇧', 'C'], label: 'Copier l’image HD' },
+                { keys: [MOD_KEY_LABEL, '⇧', 'L'], label: 'Copier le lien éditable' },
+                { keys: ['F'], label: 'Plein écran' },
+                { keys: ['G'], label: 'Galerie d’exemples' },
+                { keys: ['D'], label: 'Mode clair / sombre' },
+                { keys: ['?'], label: 'Afficher les raccourcis' },
+                { keys: ['Échap'], label: 'Fermer les fenêtres' }
+            ];
+        }
+
+        function openShortcutsModal() {
+            const list = document.getElementById('shortcutList');
+            if (list) {
+                list.innerHTML = getShortcutDefs().map(d =>
+                    `<span class="kbd">${d.keys.map(k => `<kbd>${escapeHtml(k)}</kbd>`).join('')}</span><span>${escapeHtml(d.label)}</span>`
+                ).join('');
+            }
+            document.getElementById('shortcutsModal').classList.add('open');
+            lucide.createIcons();
+        }
+
+        function closeShortcutsModal() {
+            document.getElementById('shortcutsModal').classList.remove('open');
+        }
+
+        function isTypingTarget(el) {
+            if (!el) return false;
+            const tag = el.tagName;
+            return tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || el.isContentEditable;
+        }
+
+        document.addEventListener('keydown', (e) => {
+            if (isEmbedMode) return;
+            const mod = IS_MAC ? e.metaKey : e.ctrlKey;
+            const key = (e.key || '').toLowerCase();
+
+            if (e.key === 'Escape') {
+                closeGalleryModal();
+                closeAboutModal();
+                closeShortcutsModal();
+                return;
+            }
+            if (mod && !e.altKey) {
+                if (key === 's' && !e.shiftKey) {
+                    e.preventDefault();
+                    if (currentLibraryId) {
+                        saveChartToLibrary(true);
+                    } else {
+                        const nameInput = document.getElementById('librarySaveName');
+                        if (nameInput) nameInput.value = state.title.trim() || (currentLang === 'en' ? 'My chart' : 'Mon graphique');
+                        saveChartToLibrary(false);
+                    }
+                    updateLibraryCountBadge();
+                    return;
+                }
+                if (key === 'e' && !e.shiftKey) {
+                    e.preventDefault();
+                    if (MOBILE_QUERY.matches) setMobileView('preview');
+                    document.getElementById('exportMenu').classList.toggle('open');
+                    return;
+                }
+                if (key === 'c' && e.shiftKey) {
+                    e.preventDefault();
+                    copyImageHD();
+                    return;
+                }
+                if (key === 'l' && e.shiftKey) {
+                    e.preventDefault();
+                    copyShareLink();
+                    return;
+                }
+                return;
+            }
+            if (e.altKey || e.ctrlKey || e.metaKey || isTypingTarget(e.target)) return;
+            if (document.querySelector('.modal-backdrop.open') && e.key !== '?') return;
+            if (e.key === '?') { e.preventDefault(); openShortcutsModal(); return; }
+            if (key === 'f') { e.preventDefault(); toggleFullscreen(); return; }
+            if (key === 'g') { e.preventDefault(); openGalleryModal(); return; }
+            if (key === 'd') { e.preventDefault(); toggleTheme(); return; }
+        });
+
         /* --- Initialisation --- */
         function init() {
             initTheme();
@@ -6726,7 +7946,10 @@
                 setupSidebarDropzone();
             }
             lucide.createIcons();
+            applyLanguage(currentLang, false);
             renderChart(true);
+            initAnalytics();
+            registerServiceWorker();
         }
 
         init();
