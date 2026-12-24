@@ -4,6 +4,11 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>MyPlot — Graphiques Modernes</title>
+    <link rel="icon" type="image/png" href="logo.png">
+    <link rel="apple-touch-icon" href="logo.png">
+    <meta property="og:title" content="MyPlot — Graphiques Modernes">
+    <meta property="og:description" content="Studio en ligne pour créer des graphiques épurés, prêts à publier. Sans compte, sans serveur.">
+    <meta property="og:image" content="https://arthvrr.github.io/MyPlot/logo.png">
     <script src="https://unpkg.com/lucide@latest"></script>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&family=Lora:wght@500;600;700&family=Playfair+Display:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
     <script src="https://cdn.jsdelivr.net/npm/apexcharts"></script>
@@ -183,6 +188,10 @@
             gap: 8px;
         }
         .app-brand svg { width: 22px; height: 22px; color: var(--text-main); }
+        .app-logo { width: 34px; height: 34px; margin: -2px -2px -2px -4px; display: block; object-fit: contain; }
+        .app-logo-dark { display: none; }
+        [data-theme="dark"] .app-logo-light { display: none; }
+        [data-theme="dark"] .app-logo-dark { display: block; }
         .app-brand span {
             font-size: 1.25rem;
             font-weight: 800;
@@ -1678,7 +1687,8 @@
                 <i data-lucide="panel-left"></i>
             </button>
             <div class="app-brand">
-                <i data-lucide="bar-chart-2"></i>
+                <img src="logo.png" alt="" class="app-logo app-logo-light" width="30" height="30">
+                <img src="logo-dark.png" alt="" class="app-logo app-logo-dark" width="30" height="30">
                 <span>MyPlot</span>
             </div>
         </div>
@@ -1901,6 +1911,9 @@
             </button>
             <button class="btn-icon" id="shareBtn" onclick="copyShareLink()" title="Copier le lien éditable">
                 <i data-lucide="link"></i>
+            </button>
+            <button class="btn-icon" id="aiPromptBtn" onclick="copyAiPrompt()" title="Copier le prompt pour créer un graphique avec une IA (ChatGPT, Claude…)">
+                <i data-lucide="sparkles"></i>
             </button>
             <button class="btn-secondary" id="copyImgBtn" onclick="copyImageHD()" title="Copier l'image HD dans le presse-papier">
                 <i data-lucide="copy"></i> Copier
@@ -2607,6 +2620,221 @@
             };
         }
 
+        /* --- Lien lisible « #json= » : format simple qu'une IA peut écrire sans exécuter de code --- */
+        const READABLE_TYPE_ALIASES = {
+            column: 'bar', columns: 'bar', bars: 'bar', vertical: 'bar',
+            horizontal: 'bar-horizontal', hbar: 'bar-horizontal', 'horizontal-bar': 'bar-horizontal',
+            mixed: 'combo', courbe: 'line', lines: 'line', spline: 'line', stepline: 'step',
+            areas: 'area', points: 'scatter', doughnut: 'donut', camembert: 'pie', polar: 'polarArea', radial: 'radialBar', gauge: 'radialBar'
+        };
+
+        function decodeReadableJsonToken(token) {
+            let text = String(token || '').trim();
+            try {
+                text = decodeURIComponent(text);
+            } catch (e) {
+                // « % » littéral dans le JSON : on décode séquence par séquence
+                text = text.replace(/(%[0-9a-f]{2})+/gi, (m) => { try { return decodeURIComponent(m); } catch (err) { return m; } });
+            }
+            let spec;
+            try {
+                spec = JSON.parse(text);
+            } catch (e) {
+                throw new Error('JSON illisible');
+            }
+            return buildStateFromReadableSpec(spec);
+        }
+
+        function buildStateFromReadableSpec(spec) {
+            if (!spec || typeof spec !== 'object') throw new Error('objet attendu');
+            const seriesIn = Array.isArray(spec.series) ? spec.series.filter(x => x && typeof x === 'object') : [];
+            if (!seriesIn.length) throw new Error('« series » est vide');
+
+            const o = (spec.options && typeof spec.options === 'object') ? spec.options : {};
+            const pick = (...keys) => {
+                for (const k of keys) {
+                    if (spec[k] !== undefined) return spec[k];
+                    if (o[k] !== undefined) return o[k];
+                }
+                return undefined;
+            };
+            const flag = (def, ...keys) => {
+                const v = pick(...keys);
+                return v === undefined ? def : Boolean(v);
+            };
+            const themeVal = pick('dark', 'theme');
+            const dark = typeof themeVal === 'boolean' ? themeVal : (themeVal === 'dark' ? true : (themeVal === 'light' ? false : null));
+            const useDark = dark === null ? isDarkMode : dark;
+
+            const paletteVal = String(pick('palette') || '').toLowerCase();
+            const paletteId = PALETTES.some(pl => pl.id === paletteVal) ? paletteVal : 'nordic';
+            const cols = getPaletteColors(paletteId, useDark);
+            const normColor = (c) => {
+                let v = String(c || '').trim();
+                if (/^[0-9a-f]{6}$/i.test(v)) v = '#' + v;
+                if (/^#[0-9a-f]{3}$/i.test(v)) v = '#' + v.slice(1).split('').map(ch => ch + ch).join('');
+                return isHexColor(v) ? v.toLowerCase() : null;
+            };
+            const num = (v) => {
+                if (typeof v === 'number') return Number.isFinite(v) ? v : 0;
+                if (v === null || v === undefined) return 0;
+                const cleaned = String(v).replace(/[\s\u00a0%€$]/g, '').replace(',', '.');
+                const n = Number(cleaned);
+                return Number.isFinite(n) ? n : 0;
+            };
+
+            const rawType = String(pick('type', 'chartType') || 'bar').trim();
+            const lowerType = rawType.toLowerCase();
+            let chartType = VALID_CHART_TYPES.find(t => t.toLowerCase() === lowerType) || READABLE_TYPE_ALIASES[lowerType] || 'bar';
+
+            const maxLen = Math.max(0, ...seriesIn.map(x => (Array.isArray(x.data) ? x.data.length : 0)));
+            const labelsIn = Array.isArray(spec.labels) ? spec.labels : [];
+            const count = Math.max(labelsIn.length, maxLen);
+            if (!count) throw new Error('aucune donnée');
+            const labels = Array.from({ length: count }, (_, i) => {
+                const l = labelsIn[i];
+                return l === undefined || l === null || String(l).trim() === '' ? `Point ${i + 1}` : String(l);
+            });
+
+            const isRight = (x) => x.axis === 'right' || x.axis === 'droite' || x.axis === 1 || x.yAxis === 1 || x.yAxis === 'right';
+            const series = seriesIn.map((x, i) => {
+                let t = String(x.type || '').toLowerCase();
+                if (t === 'bar' || t === 'bars' || t === 'columns') t = 'column';
+                if (t === 'spline' || t === 'courbe') t = 'line';
+                return {
+                    name: String(x.name || `Série ${i + 1}`),
+                    color: normColor(x.color) || cols[i % cols.length],
+                    type: VALID_COMBO_SERIES_TYPES.includes(t) ? t : (i === 0 ? 'column' : 'line'),
+                    yAxis: isRight(x) ? 1 : 0,
+                    showLabels: x.showValues === undefined && x.labels === undefined ? true : Boolean(x.showValues ?? x.labels)
+                };
+            });
+            // Un type par série différent du premier → graphique combiné automatique
+            if (chartType === 'bar' && seriesIn.some(x => /line|area|courbe|spline/i.test(String(x.type || '')))) {
+                chartType = 'combo';
+            }
+
+            const rowColors = Array.isArray(pick('colors')) ? pick('colors') : [];
+            const rows = labels.map((label, r) => ({
+                id: nextRowId(),
+                label,
+                values: seriesIn.map(x => num(Array.isArray(x.data) ? x.data[r] : 0)),
+                estimated: seriesIn.map(x => Boolean(Array.isArray(x.estimated) && x.estimated[r])),
+                color: normColor(rowColors[r]) || cols[r % cols.length],
+                hidden: false
+            }));
+
+            const axes = (spec.axes && typeof spec.axes === 'object') ? spec.axes : {};
+            const ax = (side) => (axes[side] && typeof axes[side] === 'object') ? axes[side] : {};
+            const bound = (v) => (v === undefined || v === null || v === '' || !Number.isFinite(Number(v)) ? '' : String(Number(v)));
+            const L = ax('left');
+            const R = ax('right');
+            const hasRight = series.some(x => x.yAxis === 1);
+
+            const fmtRaw = pick('decimals', 'numberFormat');
+            const numberFormat = VALID_NUMBER_FORMATS.includes(String(fmtRaw)) ? String(fmtRaw) : 'auto';
+            const fontVal = pick('font', 'fontFamily');
+            const ratioVal = String(pick('ratio', 'format', 'aspectRatio') || 'auto');
+
+            const annotationsIn = Array.isArray(spec.annotations) ? spec.annotations : [];
+            const st = {
+                ...createDefaultState(useDark),
+                title: String(spec.title || ''),
+                subtitle: String(spec.subtitle || ''),
+                source: String(spec.source || ''),
+                numberFormat,
+                chartType,
+                fontFamily: FONT_OPTIONS[fontVal] ? fontVal : 'Inter',
+                aspectRatio: ASPECT_RATIOS.some(a => a.id === ratioVal) ? ratioVal : 'auto',
+                showLegend: flag(true, 'legend', 'showLegend'),
+                showLabels: flag(false, 'values', 'showValues', 'showLabels'),
+                showTrendline: flag(false, 'trend', 'trendline'),
+                showAverage: flag(false, 'average'),
+                showShadows: flag(false, 'shadows'),
+                transparentBg: flag(false, 'transparent'),
+                stacked: flag(false, 'stacked'),
+                dualYAxis: flag(hasRight, 'dualAxis', 'dualYAxis'),
+                alignZeros: flag(true, 'alignZeros'),
+                conditionalColors: flag(false, 'conditionalColors', 'posNegColors'),
+                condGradient: flag(true, 'gradient'),
+                leftAxisTitle: String(L.title || ''),
+                leftAxisUnit: String(L.unit || ''),
+                leftAxisMin: bound(L.min),
+                leftAxisMax: bound(L.max),
+                leftAxisLog: Boolean(L.log),
+                rightAxisTitle: String(R.title || ''),
+                rightAxisUnit: String(R.unit || ''),
+                rightAxisMin: bound(R.min),
+                rightAxisMax: bound(R.max),
+                rightAxisLog: Boolean(R.log),
+                activePalette: series.some((x, i) => normColor(seriesIn[i].color)) ? '' : paletteId,
+                series,
+                rows,
+                annotations: annotationsIn.filter(a => a && typeof a === 'object').map(a => ({
+                    id: nextAnnotationId(),
+                    axis: a.axis === 'y' ? 'y' : 'x',
+                    value: String(a.value ?? ''),
+                    label: String(a.label || ''),
+                    color: normColor(a.color) || '#f59e0b',
+                    yAxis: (a.side === 'right' || a.yAxis === 1) ? 1 : 0
+                }))
+            };
+            if (st.stacked) st.dualYAxis = false;
+            return { dark, state: st };
+        }
+
+        function getAiPromptText() {
+            const baseUrl = window.location.href.split('?')[0].split('#')[0];
+            return [
+                'Tu crées des graphiques pour MyPlot (' + baseUrl + ').',
+                'À partir des données que je te donne, réponds avec UN lien de la forme :',
+                baseUrl + '#json=<JSON>',
+                'où <JSON> est l’objet ci-dessous, passé dans encodeURIComponent (ou au minimum avec les espaces en %20 et les « # » des couleurs en %23).',
+                '',
+                'Format du JSON (seuls "series" et "labels" sont obligatoires) :',
+                '{',
+                '  "title": "Titre", "subtitle": "Sous-titre", "source": "Source : …",',
+                '  "type": "bar | bar-horizontal | combo | line | step | area | scatter | radar | donut | pie | polarArea | radialBar",',
+                '  "labels": ["Q1 2025", "Q2 2025"],',
+                '  "series": [',
+                '    { "name": "Ventes", "data": [12.5, 14], "type": "column", "axis": "left", "color": "#2563eb", "showValues": true, "estimated": [false, true] },',
+                '    { "name": "Marge", "data": [8, 9], "type": "line", "axis": "right" }',
+                '  ],',
+                '  "axes": { "left": { "title": "Millions €", "unit": "M€", "min": 0, "max": null, "log": false }, "right": { "title": "Marge", "unit": "%" } },',
+                '  "options": { "values": true, "legend": true, "trend": false, "average": false, "stacked": false, "conditionalColors": false,',
+                '               "dark": false, "palette": "nordic | ocean | emerald | solar | iris | mono | finance | terracotta | cyber | pastel | sunset | matcha",',
+                '               "font": "Inter | Plus Jakarta Sans | Playfair Display | Lora | Space Grotesk | JetBrains Mono", "ratio": "auto | 16:9 | 4:3 | 1:1 | 4:5 | 9:16", "decimals": "auto | 0 | 1 | 2" },',
+                '  "annotations": [ { "axis": "y", "value": 100, "label": "Objectif", "color": "#f59e0b" } ]',
+                '}',
+                '',
+                'Règles :',
+                '- Les nombres sont des nombres JSON (point décimal, sans unité ni %). Une série par grandeur, une valeur par libellé.',
+                '- "type" par série ("column", "line", "area") ne sert qu’en "combo". "axis": "right" active le double axe Y (utile si les unités diffèrent).',
+                '- "estimated" marque les valeurs estimées (affichées en pointillés). "conditionalColors" colore le positif en vert et le négatif en rouge.',
+                '- Choisis le type de graphique le plus lisible, un titre qui dit ce qu’on doit retenir, et indique la source si elle est connue.',
+                '- Donne le lien seul, sur une ligne, sans le raccourcir.',
+                '',
+                'Mes données :',
+                ''
+            ].join('\n');
+        }
+
+        async function copyAiPrompt() {
+            try {
+                await copyTextSafe(getAiPromptText());
+                showToast('Prompt copié : colle-le dans ton IA avec tes données');
+            } catch (err) {
+                console.error(err);
+                showToast('Impossible de copier le prompt', true);
+            }
+        }
+
+        // Coller un nouveau lien dans l'onglet déjà ouvert recharge le graphique
+        window.addEventListener('hashchange', () => {
+            const h = window.location.hash;
+            if (/(^#|&)(data|json)=/.test(h)) window.location.reload();
+        });
+
         function parseUrlParams() {
             const searchParams = new URLSearchParams(window.location.search);
             const rawHash = window.location.hash.replace(/^#/, '');
@@ -2617,7 +2845,14 @@
             if (!dataToken && rawHash.startsWith('data=')) {
                 dataToken = rawHash.slice(5);
             }
-            return { embedFlag, dataToken };
+            // Format lisible pour les IA : #json=<JSON encodé avec encodeURIComponent>
+            // (lu à la main : le JSON peut contenir « & », « + » ou « # »)
+            let jsonToken = null;
+            const jsonIdx = rawHash.indexOf('json=');
+            if (jsonIdx !== -1 && (jsonIdx === 0 || rawHash[jsonIdx - 1] === '&')) {
+                jsonToken = rawHash.slice(jsonIdx + 5);
+            }
+            return { embedFlag, dataToken, jsonToken };
         }
 
         function saveStateToStorage() {
@@ -2688,10 +2923,27 @@
         }
 
         function loadInitialState() {
-            const { embedFlag, dataToken } = parseUrlParams();
+            const { embedFlag, dataToken, jsonToken } = parseUrlParams();
             isEmbedMode = embedFlag;
             if (isEmbedMode) {
                 document.body.classList.add('is-embed');
+            }
+
+            if (jsonToken) {
+                try {
+                    const decoded = decodeReadableJsonToken(jsonToken);
+                    if (decoded.dark !== null) applyTheme(decoded.dark, false);
+                    state = decoded.state;
+                    ensureRowIdsAndSanitize();
+                    if (!isEmbedMode) {
+                        saveStateToStorage();
+                        setTimeout(() => showToast('Graphique créé depuis le lien'), 250);
+                    }
+                    return;
+                } catch (err) {
+                    console.warn('Lien JSON invalide:', err);
+                    setTimeout(() => showToast('Lien JSON invalide : ' + err.message, true), 250);
+                }
             }
 
             if (dataToken) {
