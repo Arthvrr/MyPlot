@@ -1,6 +1,6 @@
 /* MyPlot — service worker : fonctionnement hors ligne.
    Incrémentez CACHE_VERSION à chaque mise en ligne d'une nouvelle version. */
-const CACHE_VERSION = 'myplot-v1';
+const CACHE_VERSION = 'myplot-v2';
 const APP_SHELL = [
     './',
     './index.html',

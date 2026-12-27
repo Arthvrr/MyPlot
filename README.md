@@ -60,7 +60,26 @@ MyPlot allie la rapidité d'un éditeur sans code à une typographie et une mise
 | `Ctrl/⌘ + ⇧ + C` | Copier l'image HD |
 | `Ctrl/⌘ + ⇧ + L` | Copier le lien éditable |
 | `F` / `G` / `D` | Plein écran / Galerie / Mode clair-sombre |
+| `I` | Ouvrir le studio carrousel (flèches ← → pour changer de slide) |
 | `?` | Afficher les raccourcis |
+
+### Studio carrousel Instagram
+- Un éditeur de **carrousels au format 4:5** (1080 × 1350), ouvert avec le bouton « Carrousel » ou la touche `I`.
+- Autant de slides que vous voulez, réordonnables par glisser-déposer, avec des modèles prêts à remplir : couverture, graphique, chiffres clés, comparaison, texte, conclusion.
+- Des blocs à empiler sur chaque slide : étiquette, titre avec mots colorés (`*comme ceci*`), texte, **graphique MyPlot**, chiffres clés, jauges, encadré, liste à icônes, icône, **réseaux sociaux et liens** (Instagram, X, LinkedIn, YouTube, TikTok, site web, e-mail…), bouton, image, séparateur, espace.
+- Environ 130 icônes modernes (Lucide) avec recherche, utilisables aussi dans les étiquettes et les encadrés.
+- Chaque graphique se modifie dans l'éditeur MyPlot complet, puis revient dans le carrousel en un clic.
+- Photo de profil et nom d'utilisateur sur chaque slide, numérotation, flèche de swipe et phrase d'appel. Cinq styles de flèche (ligne, chevrons, rond, pastille « Swipe », courte) et cinq styles de numéro (01 / 08, 1/8, grand chiffre, barre, points).
+- Éléments communs à toutes les slides : titre du post, nom d'utilisateur, texte libre ou numéro en haut à gauche et à droite, mention en bas de chaque slide et filigrane discret.
+- 17 fonds en dégradé (Nuit, Noir, Ardoise, Océan, Aurore, Prune, Bordeaux, Braise, Forêt, Minuit doré, Graphite, Clair, Crème, Lavande, Menthe, Pêche, Ciel) ou un dégradé personnalisé, halos lumineux activables, image de fond par slide, couleur d'accent et police au choix.
+- Flèche, numéro et signature masquables pour tout le carrousel ou slide par slide.
+- Bibliothèque de carrousels : enregistrez vos carrousels dans le navigateur (images comprises), avec aperçu, pour les rouvrir, les dupliquer ou les supprimer. Ctrl+S met à jour celui qui est ouvert.
+- Modèles de marque : enregistrez votre style (fond, police, signature, en-tête, flèche, numéro) et appliquez-le en un clic ; le modèle étoilé s'applique à chaque nouveau carrousel.
+- Annuler / rétablir (Cmd/Ctrl + Z, Cmd/Ctrl + Maj + Z) dans le studio.
+- Bloc et modèle de slide « Sources » : la liste de toutes les sources des graphiques, avec le numéro des slides, mise à jour automatiquement.
+- Format story 9:16 (1080 × 1920) en plus du post 4:5, avec des marges pour l'interface d'Instagram.
+- Plein écran (bouton ou touche F) pour relire le carrousel en grand : flèches, clic, glissement au doigt, Échap pour quitter.
+- Export de la slide en PNG, de tout le carrousel en **ZIP de PNG** ou en **PDF** (pratique pour LinkedIn). Le projet se sauvegarde dans le navigateur et en fichier `.json`.
 
 ### Sauvegarde, partage et export
 - Bibliothèque locale (stockage du navigateur) : enregistrer, mettre à jour, dupliquer, recharger.
@@ -114,6 +133,16 @@ Exemple de JSON minimal :
 Palettes : `nordic`, `ocean`, `emerald`, `solar`, `iris`, `mono`, `finance`, `terracotta`, `cyber`, `pastel`, `sunset`, `matcha`.
 </details>
 
+## Créer tout un carrousel Instagram avec une IA
+
+Dans le studio carrousel, le bouton ✨ copie un prompt prêt à l'emploi. Collez-le dans ChatGPT, Claude ou une autre IA avec votre sujet : l'IA cherche les chiffres, construit les slides (titres, graphiques, chiffres clés, listes, réseaux…) et répond avec un lien de la forme :
+
+```
+https://arthvrr.github.io/MyPlot/#carousel=<JSON encodé avec encodeURIComponent>
+```
+
+En ouvrant ce lien, MyPlot crée le carrousel et ouvre le studio ; votre photo, votre nom d'utilisateur et votre style restent ceux enregistrés dans votre navigateur. Le carrousel précédent est gardé en secours. Chaque slide contient une liste de blocs (`tag`, `title`, `text`, `chart`, `stats`, `bars`, `callout`, `list`, `icon`, `socials`, `button`, `divider`, `spacer`) et un bloc `chart` reprend le même JSON que les liens `#json=`. Le bouton 🔗 du studio copie aussi le lien du carrousel en cours (sans les images).
+
 ## Technique
 
 MyPlot est une application monopage contenue dans un seul fichier `index.html` : JavaScript natif, variables CSS pour les thèmes, aucune étape de compilation.
@@ -136,6 +165,8 @@ open index.html   # ou double-cliquez sur le fichier
 ```
 
 Une connexion internet est nécessaire pour charger les bibliothèques depuis leurs CDN.
+
+Les logos des réseaux sociaux viennent de [Simple Icons](https://simpleicons.org) (licence CC0) et les icônes de [Lucide](https://lucide.dev). Les marques appartiennent à leurs propriétaires.
 
 ## Confidentialité
 
