@@ -79,6 +79,7 @@ MyPlot allie la rapidité d'un éditeur sans code à une typographie et une mise
 - Bloc et modèle de slide « Sources » : la liste de toutes les sources des graphiques, avec le numéro des slides, mise à jour automatiquement.
 - Format story 9:16 (1080 × 1920) en plus du post 4:5, avec des marges pour l'interface d'Instagram.
 - Plein écran (bouton ou touche F) pour relire le carrousel en grand : flèches, clic, glissement au doigt, Échap pour quitter.
+- Export « Graphiques » : tous les graphiques du carrousel (jauges comprises) en PNG HD au format automatique, dans un ZIP, avec un fond comme le carrousel, clair ou sombre, pour les réutiliser sur X ou dans un article.
 - Export de la slide en PNG, de tout le carrousel en **ZIP de PNG** ou en **PDF** (pratique pour LinkedIn). Le projet se sauvegarde dans le navigateur et en fichier `.json`.
 
 ### Sauvegarde, partage et export

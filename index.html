@@ -52,7 +52,7 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
     <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
     <style>
-        :root {
+        :root, [data-theme="light"] {
             color-scheme: light;
             --primary: #09090b;
             --primary-fg: #ffffff;
@@ -2038,6 +2038,7 @@
         }
         .studio-menu.open { display: block; }
         .studio-menu-title { font-size: 0.66rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-muted); padding: 8px 10px 6px; }
+        .studio-menu-item.active { background: var(--hover-bg, rgba(59,130,246,0.1)); }
         .studio-menu-item {
             width: 100%;
             display: flex;
@@ -2834,6 +2835,9 @@
             <div class="studio-bar-sep"></div>
             <button type="button" class="studio-btn" id="igExportOneBtn" onclick="igExportCurrentPng()" title="Télécharger la slide affichée en PNG 1080 × 1350">
                 <i data-lucide="image-down"></i> <span class="lbl-long">Cette slide</span>
+            </button>
+            <button type="button" class="studio-btn" id="igExportChartsBtn" onclick="igOpenChartsMenu(this)" title="Télécharger tous les graphiques du carrousel en PNG HD, au format automatique (pour X, un article, un site…)">
+                <i data-lucide="chart-column"></i> <span class="lbl-long">Graphiques</span>
             </button>
             <button type="button" class="studio-btn" id="igExportPdfBtn" onclick="igExportPdf()" title="Télécharger toutes les slides dans un PDF (format carrousel LinkedIn)">
                 <i data-lucide="file-text"></i> <span class="lbl-long">PDF</span>
@@ -7441,16 +7445,110 @@
             ].filter(Boolean).join('\n');
         }
 
-        function captureChartCanvas(forceOpaque = false) {
+        // Titres, sous-titre, source et badge : html2canvas place les mots un par un et,
+        // selon le navigateur (Safari surtout), les espaces et l'approche des lettres partent de travers.
+        // On relève donc la position de chaque ligne, on masque ces textes pendant la capture
+        // et on les redessine nous-mêmes, ligne entière, avec le moteur de texte du navigateur.
+        const CRISP_TEXT_SELECTOR = '#displayTitle, #displaySubtitle, #displaySource, .made-with-plot span';
+
+        function collectCrispTextLines(root) {
+            const rootRect = root.getBoundingClientRect();
+            const lines = [];
+            root.querySelectorAll(CRISP_TEXT_SELECTOR).forEach(el => {
+                if (!el.getClientRects().length) return;
+                const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+                let node;
+                while ((node = walker.nextNode())) {
+                    const txt = node.data;
+                    if (!txt.trim()) continue;
+                    const pe = node.parentElement;
+                    const cs = getComputedStyle(pe);
+                    if (cs.visibility === 'hidden' || cs.display === 'none') continue;
+                    let alpha = 1;
+                    for (let x = pe; x && x !== root.parentElement; x = x.parentElement) alpha *= Number(getComputedStyle(x).opacity) || 0;
+                    const style = {
+                        font: `${cs.fontStyle} ${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`,
+                        color: cs.color,
+                        ls: cs.letterSpacing === 'normal' ? '0px' : cs.letterSpacing,
+                        transform: cs.textTransform,
+                        alpha
+                    };
+                    const re = /\S+/g;
+                    let m;
+                    let line = null;
+                    while ((m = re.exec(txt))) {
+                        const range = document.createRange();
+                        range.setStart(node, m.index);
+                        range.setEnd(node, m.index + m[0].length);
+                        const rects = range.getClientRects();
+                        if (!rects.length || !rects[0].width) continue;
+                        const rc = rects[0];
+                        if (line && Math.abs(rc.top - line.top) < 2 && rects.length === 1) {
+                            line.end = m.index + m[0].length;
+                        } else {
+                            if (line) lines.push(line);
+                            line = { top: rc.top, height: rc.height, left: rc.left, start: m.index, end: m.index + m[0].length, node, style };
+                        }
+                    }
+                    if (line) lines.push(line);
+                }
+            });
+            return lines.map(l => {
+                let text = l.node.data.slice(l.start, l.end).replace(/\s+/g, ' ');
+                if (l.style.transform === 'uppercase') text = text.toUpperCase();
+                else if (l.style.transform === 'lowercase') text = text.toLowerCase();
+                return { text, x: l.left - rootRect.left, top: l.top - rootRect.top, height: l.height, style: l.style };
+            });
+        }
+
+        function paintCrispTextLines(canvas, lines, scale) {
+            const ctx = canvas.getContext('2d');
+            lines.forEach(l => {
+                ctx.save();
+                ctx.setTransform(scale, 0, 0, scale, 0, 0);
+                ctx.font = l.style.font;
+                ctx.fillStyle = l.style.color;
+                ctx.globalAlpha = l.style.alpha;
+                if ('letterSpacing' in ctx) ctx.letterSpacing = l.style.ls;
+                ctx.textBaseline = 'alphabetic';
+                const m = ctx.measureText(l.text);
+                const asc = m.fontBoundingBoxAscent;
+                const desc = m.fontBoundingBoxDescent;
+                let y;
+                if (Number.isFinite(asc) && Number.isFinite(desc) && asc + desc > 0) {
+                    y = l.top + (l.height - (asc + desc)) / 2 + asc;
+                } else {
+                    ctx.textBaseline = 'middle';
+                    y = l.top + l.height / 2;
+                }
+                ctx.fillText(l.text, l.x, y);
+                ctx.restore();
+            });
+        }
+
+        async function captureChartCanvas(forceOpaque = false) {
             const element = document.getElementById('captureArea');
             const useTransparent = state.transparentBg && !forceOpaque;
             const bgColor = useTransparent ? null : (isDarkMode ? '#121216' : '#ffffff');
-            return html2canvas(element, {
-                scale: 4,
+            const scale = 4;
+            let lines = [];
+            try { lines = collectCrispTextLines(element); } catch (e) { lines = []; }
+            const canvas = await html2canvas(element, {
+                scale,
                 backgroundColor: bgColor,
                 useCORS: true,
-                logging: false
+                logging: false,
+                onclone: (doc) => {
+                    if (!lines.length) return;
+                    const st = doc.createElement('style');
+                    st.textContent = CRISP_TEXT_SELECTOR.split(',').map(x => `${x.trim()}, ${x.trim()} *`).join(', ') + ' { color: transparent !important; text-shadow: none !important; }';
+                    doc.head.appendChild(st);
+                }
             });
+            if (lines.length) {
+                try { paintCrispTextLines(canvas, lines, scale); } catch (e) { console.error(e); }
+            }
+            return canvas;
         }
 
         async function copyImageHD() {
@@ -8243,6 +8341,16 @@
             "Perso": "Custom",
             "Couleurs du dégradé (haut, bas)": "Gradient colors (top, bottom)",
             "Halos lumineux": "Light glows",
+            "Exporter les graphiques (format auto)": "Export the charts (auto format)",
+            "Comme le carrousel": "Like the carousel",
+            "Fond clair ou sombre selon les slides": "Light or dark background, like the slides",
+            "Comme un graphique MyPlot en mode clair": "Like a MyPlot chart in light mode",
+            "Sombre": "Dark",
+            "Comme un graphique MyPlot en mode sombre": "Like a MyPlot chart in dark mode",
+            "Graphiques": "Charts",
+            "Télécharger tous les graphiques du carrousel en PNG HD, au format automatique (pour X, un article, un site…)": "Download every chart of the carousel as HD PNG, in automatic format (for X, an article, a website…)",
+            "Aucun graphique dans ce carrousel": "No chart in this carousel",
+            "1 graphique exporté": "1 chart exported",
             "Plein écran (F)": "Full screen (F)",
             "Quitter (Échap)": "Exit (Esc)",
             "Quitter": "Exit",
@@ -8380,6 +8488,8 @@
             [/^Exemple « (.+) » chargé$/, 'Example “$1” loaded'],
             [/^Blocs de la slide (\d+)$/, 'Slide $1 blocks'],
             [/^Export de la slide (\d+) sur (\d+)…$/, 'Exporting slide $1 of $2…'],
+            [/^Export du graphique (\d+) sur (\d+)…$/, 'Exporting chart $1 of $2…'],
+            [/^(\d+) graphiques exportés \(ZIP\)$/, '$1 charts exported (ZIP)'],
             [/^(\d+) slides exportées \(ZIP\)$/, '$1 slides exported (ZIP)'],
             [/^Carrousel de (\d+) slides créé depuis le lien$/, 'Carousel of $1 slides created from the link']
         ];
@@ -10094,6 +10204,7 @@
 
         function igOpenTplMenu(anchor) {
             const menu = document.getElementById('igTplMenu');
+            menu.dataset.kind = 'tpl';
             menu.innerHTML = '<div class="studio-menu-title">Nouvelle slide</div>' + IG_SLIDE_TEMPLATES.map(tp =>
                 `<button type="button" class="studio-menu-item" data-tpl="${tp.id}"><i data-lucide="${tp.icon}"></i><span><span>${escapeHtml(tp.label)}</span><small>${escapeHtml(tp.sub)}</small></span></button>`
             ).join('');
@@ -10773,7 +10884,7 @@
                 });
                 document.addEventListener('click', (e) => {
                     const menu = document.getElementById('igTplMenu');
-                    if (menu && menu.classList.contains('open') && !menu.contains(e.target) && !e.target.closest('.studio-add-slide')) igCloseTplMenu();
+                    if (menu && menu.classList.contains('open') && !menu.contains(e.target) && !e.target.closest('.studio-add-slide') && !e.target.closest('#igExportChartsBtn')) igCloseTplMenu();
                     const im = document.getElementById('igIconMenu');
                     if (im && im.classList.contains('open') && !im.contains(e.target) && !e.target.closest('[data-act="icon-pick"]')) igCloseIconPicker();
                 });
@@ -11135,7 +11246,7 @@
         async function igRunExport(btnId, job) {
             if (igExporting) return;
             igExporting = true;
-            const btns = ['igExportOneBtn', 'igExportPdfBtn', 'igExportZipBtn'].map(id => document.getElementById(id));
+            const btns = ['igExportOneBtn', 'igExportChartsBtn', 'igExportPdfBtn', 'igExportZipBtn'].map(id => document.getElementById(id));
             btns.forEach(b => { if (b) b.disabled = true; });
             try {
                 await job();
@@ -11240,6 +11351,130 @@
                 triggerBlobDownload(igMakeZip(files), `${base}.zip`);
                 showToast(t(`${n} slides exportées (ZIP)`));
                 trackEvent('studio-export-zip');
+            });
+        }
+
+        // Exporte chaque graphique du carrousel comme dans l'éditeur principal (titre, source,
+        // format automatique), avec le fond clair ou sombre des slides.
+        function igChartFileSlug(str) {
+            return String(str || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+                .replace(/[^a-zA-Z0-9]+/g, '-').replace(/^-+|-+$/g, '').toLowerCase().slice(0, 50);
+        }
+
+        // Un bloc « jauges » devient un graphique en barres horizontales MyPlot.
+        function igBarsToChart(block, slide) {
+            const plain = (txt) => String(txt || '').replace(/\*/g, '').replace(/\s+/g, ' ').trim();
+            const titleBlock = (slide.blocks || []).find(b => b.type === 'title');
+            const srcBlock = (slide.blocks || []).find(b => (b.type === 'text' || b.type === 'callout') && /^sources?\s*:/i.test(plain(b.text)));
+            const accent = carousel.accent || '#60a5fa';
+            const st = createDefaultState(igTheme().dark);
+            st.title = plain(block.title) || (titleBlock ? plain(titleBlock.text) : '');
+            st.source = srcBlock ? plain(srcBlock.text) : '';
+            st.chartType = 'bar-horizontal';
+            st.showLegend = false;
+            st.showLabels = true;
+            st.activePalette = '';
+            st.leftAxisUnit = block.unit || '';
+            st.numberFormat = (block.rows || []).some(r => !Number.isInteger(Number(r.value))) ? '1' : 'auto';
+            st.series = [{ name: plain(block.title) || 'Valeur', color: accent, type: 'column', yAxis: 0, showLabels: true }];
+            st.rows = (block.rows || []).map(r => ({ id: nextRowId(), label: String(r.label || ''), values: [Number(r.value) || 0], estimated: [false], color: r.color || accent, hidden: false }));
+            return st;
+        }
+
+        function igListChartBlocks() {
+            const out = [];
+            (carousel.slides || []).forEach((slide, i) => {
+                (slide.blocks || []).forEach(b => {
+                    if (b.type === 'chart' && b.chart) out.push({ slideIdx: i, block: b });
+                    else if (b.type === 'bars' && (b.rows || []).length) out.push({ slideIdx: i, block: { chart: igBarsToChart(b, slide) } });
+                });
+            });
+            return out;
+        }
+
+        const IG_CHARTS_MODE_KEY = 'myplot-carousel-charts-mode';
+
+        function igOpenChartsMenu(anchor) {
+            const menu = document.getElementById('igTplMenu');
+            if (menu.classList.contains('open') && menu.dataset.kind === 'charts') { igCloseTplMenu(); return; }
+            const cur = localStorage.getItem(IG_CHARTS_MODE_KEY) || 'carousel';
+            const opts = [
+                ['carousel', 'palette', 'Comme le carrousel', 'Fond clair ou sombre selon les slides'],
+                ['light', 'sun', 'Clair', 'Comme un graphique MyPlot en mode clair'],
+                ['dark', 'moon', 'Sombre', 'Comme un graphique MyPlot en mode sombre']
+            ];
+            menu.dataset.kind = 'charts';
+            menu.innerHTML = '<div class="studio-menu-title">Exporter les graphiques (format auto)</div>' + opts.map(o =>
+                `<button type="button" class="studio-menu-item${o[0] === cur ? ' active' : ''}" data-mode="${o[0]}"><i data-lucide="${o[1]}"></i><span><span>${escapeHtml(o[2])}</span><small>${escapeHtml(o[3])}</small></span></button>`
+            ).join('');
+            menu.querySelectorAll('[data-mode]').forEach(btn => btn.addEventListener('click', () => {
+                localStorage.setItem(IG_CHARTS_MODE_KEY, btn.dataset.mode);
+                igCloseTplMenu();
+                igExportCharts(btn.dataset.mode);
+            }));
+            menu.classList.add('open');
+            lucide.createIcons();
+            applyLanguage(currentLang, false);
+            const r = anchor.getBoundingClientRect();
+            const mw = menu.offsetWidth;
+            menu.style.top = (r.bottom + 8) + 'px';
+            menu.style.left = Math.max(10, Math.min(r.right - mw, window.innerWidth - mw - 10)) + 'px';
+        }
+
+        function igExportCharts(mode = 'carousel') {
+            return igRunExport('igExportChartsBtn', async () => {
+                igSaveNow();
+                const list = igListChartBlocks();
+                if (!list.length) { showToast(t('Aucun graphique dans ce carrousel'), true); return; }
+                const dark = mode === 'light' ? false : mode === 'dark' ? true : igTheme().dark;
+                const area = document.getElementById('captureArea');
+                const prevState = state;
+                const prevDark = isDarkMode;
+                const prevMeta = latestEstimatedMeta;
+                const prevAreaTheme = area.getAttribute('data-theme');
+                const files = [];
+                const used = new Set();
+                try {
+                    area.setAttribute('data-theme', dark ? 'dark' : 'light');
+                    for (let k = 0; k < list.length; k++) {
+                        const { slideIdx, block } = list[k];
+                        showToast(t(`Export du graphique ${k + 1} sur ${list.length}…`));
+                        const snap = igClone(block.chart);
+                        if (carousel.font) snap.fontFamily = carousel.font;
+                        igRemapPaletteColors(snap, dark);
+                        state = snap;
+                        isDarkMode = dark;
+                        ensureRowIdsAndSanitize();
+                        renderChart(false);
+                        if (document.fonts && document.fonts.ready) {
+                            try { await document.fonts.ready; } catch (e) { /* ignore */ }
+                        }
+                        await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+                        await new Promise(r => setTimeout(r, 450));
+                        const canvas = await captureChartCanvas(true);
+                        const blob = await igCanvasToBlob(canvas);
+                        let name = `${igPad(slideIdx + 1)}-${igChartFileSlug(snap.title) || 'graphique'}`;
+                        while (used.has(name)) name += '-bis';
+                        used.add(name);
+                        files.push({ name: name + '.png', blob });
+                    }
+                } finally {
+                    state = prevState;
+                    isDarkMode = prevDark;
+                    latestEstimatedMeta = prevMeta;
+                    if (prevAreaTheme === null) area.removeAttribute('data-theme'); else area.setAttribute('data-theme', prevAreaTheme);
+                    renderChart(false);
+                }
+                const base = igBaseName();
+                if (files.length === 1) {
+                    triggerBlobDownload(files[0].blob, `${base}-${files[0].name}`);
+                } else {
+                    const zipFiles = [];
+                    for (const f of files) zipFiles.push({ name: f.name, data: new Uint8Array(await f.blob.arrayBuffer()) });
+                    triggerBlobDownload(igMakeZip(zipFiles), `${base}-graphiques.zip`);
+                }
+                showToast(files.length === 1 ? t('1 graphique exporté') : t(`${files.length} graphiques exportés (ZIP)`));
+                trackEvent('studio-export-charts');
             });
         }
 
